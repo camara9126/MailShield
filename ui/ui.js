@@ -789,28 +789,39 @@ function showLinkWarning(analysis, url) {
         analysis.warnings.length > 0
     ) {
 
-        analysis.warnings.forEach(
-            warning => {
+      
+    analysis.warnings.forEach(warning => {
 
-                const reason =
-                    document.createElement("div");
+        const reason = document.createElement("div");
 
-                reason.textContent =
-                    `⚠️ ${warning}`;
+        let warningText = "";
 
-                reason.style.fontSize =
-                    "14px";
+        if (typeof warning === "string") {
+            warningText = warning;
+        } else if (warning && typeof warning === "object") {
+            warningText =
+                warning.message ||
+                warning.description ||
+                warning.reason ||
+                warning.label ||
+                warning.warning ||
+                warning.type ||
+                "";
+        }
 
-                reason.style.marginBottom =
-                    "6px";
+        if (!warningText) {
+            warningText = "Un signal de risque a été détecté.";
+        }
 
+        reason.textContent = `⚠️ ${warningText}`;
 
-                reasons.appendChild(
-                    reason
-                );
+        reason.style.fontSize = "14px";
+        reason.style.marginBottom = "6px";
 
-            }
-        );
+        reasons.appendChild(reason);
+
+    });
+
 
     }
 

@@ -20,6 +20,14 @@ async function loadLaravelHistory() {
     const historyList = document.getElementById("historyList");
     const riskFilter = document.getElementById("riskFilter");
 
+    const previousPageButton = document.getElementById("previousPage");
+    const nextPageButton = document.getElementById("nextPage");
+    const pageInfo = document.getElementById("pageInfo");
+
+    const analysesPerPage = 10;
+    let currentPage = 1;
+    let filteredHistory = [];
+
     historyList.innerHTML = "<p>Chargement de l'historique...</p>";
 
     try {
@@ -213,16 +221,41 @@ async function loadLaravelHistory() {
 
 
         function renderHistory(historyToDisplay) {
+
             historyList.innerHTML = "";
             historyList.className = "history-list";
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(historyToDisplay.length / analysesPerPage)
+            );
+
+            currentPage = Math.min(currentPage, totalPages);
+
+            const startIndex = (currentPage - 1) * analysesPerPage;
+
+            const paginatedHistory = historyToDisplay.slice(
+                startIndex,
+                startIndex + analysesPerPage
+            );
+
+            console.log("Analyses transmises :", historyToDisplay.length);
+            console.log("Analyses par page :", analysesPerPage);
+            console.log("Nombre total de pages :", totalPages);
+            console.log("Page actuelle :", currentPage);
 
             if (historyToDisplay.length === 0) {
                 historyList.innerHTML =
                     '<p class="empty-history">Aucune analyse pour ce filtre.</p>';
+
+                pageInfo.textContent = "Page 1 sur 1";
+                previousPageButton.disabled = true;
+                nextPageButton.disabled = true;
+
                 return;
             }
 
-            historyToDisplay.forEach(analysis => {
+            paginatedHistory.forEach(analysis => {
                 const item = document.createElement("div");
                 item.className = "history-item";
                 item.style.cursor = "pointer";
@@ -347,9 +380,59 @@ async function loadLaravelHistory() {
 
                 historyList.appendChild(item);
             });
+
+            
+            pageInfo.textContent = `Page ${currentPage} sur ${totalPages}`;
+            previousPageButton.disabled = currentPage <= 1;
+            nextPageButton.disabled = currentPage >= totalPages;
         }
 
         renderHistory(history);
+
+        // Historique affiché par défaut
+        filteredHistory = history;
+
+        function updateHistory() {
+            renderHistory(filteredHistory);
+        }
+
+        // Bouton Précédent
+        previousPageButton.onclick = () => {
+            if (currentPage > 1) {
+                currentPage--;
+                updateHistory();
+            }
+        };
+
+        // Bouton Suivant
+        nextPageButton.onclick = () => {
+            const totalPages = Math.max(
+                1,
+                Math.ceil(filteredHistory.length / analysesPerPage)
+            );
+
+            if (currentPage < totalPages) {
+                currentPage++;
+                updateHistory();
+            }
+        };
+
+        // Filtrage par niveau de risque
+        if (riskFilter) {
+            riskFilter.onchange = () => {
+                const selectedLevel = riskFilter.value;
+
+                filteredHistory = selectedLevel === "all"
+                    ? history
+                    : history.filter(item => item.level === selectedLevel);
+
+                currentPage = 1;
+                updateHistory();
+            };
+        }
+
+        // Premier affichage
+        updateHistory();
 
         if (riskFilter) {
             riskFilter.onchange = () => {
