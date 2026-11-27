@@ -232,49 +232,36 @@ async function isMailShieldAuthenticated() {
  * ==========================================
  */
 
-async function sendMailShieldAnalysis(
-    analysis
-) {
+async function sendMailShieldAnalysis(analysis) {
 
-    const token =
-        await getAuthToken();
-
+    const token = await getAuthToken();
 
     if (!token) {
-
-        throw new Error(
-            "Utilisateur non connecté."
-        );
+        throw new Error("Utilisateur non connecté.");
     }
 
+    const response = await fetch(
+        `${MAILSHIELD_API_URL}/analyses`,
+        {
+            method: "POST",
 
-    const response =
-        await fetch(
-            `${MAILSHIELD_API_URL}/analyses`,
-            {
-                method: "POST",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
 
-                headers: {
-                    "Accept":
-                        "application/json",
+            body: JSON.stringify(analysis)
+        }
+    );
 
-                    "Content-Type":
-                        "application/json",
+    let data = {};
 
-                    "Authorization":
-                        `Bearer ${token}`
-                },
-
-                body: JSON.stringify(
-                    analysis
-                )
-            }
-        );
-
-
-    const data =
-        await response.json();
-
+    try {
+        data = await response.json();
+    } catch (error) {
+        data = {};
+    }
 
     if (response.status === 401) {
 
@@ -285,20 +272,17 @@ async function sendMailShieldAnalysis(
         );
     }
 
-
     if (!response.ok) {
 
-        throw new Error(
-            data.message ||
-            "Impossible d'enregistrer l'analyse."
-        );
+        const message = data.message ||
+            "Impossible d'enregistrer l'analyse.";
+
+        throw new Error(message);
     }
 
-
     return data;
-
-
 }
+
 // ==========================================
 // MAILSHIELD - TEST API LARAVEL
 // ==========================================

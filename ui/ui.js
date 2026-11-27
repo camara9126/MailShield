@@ -39,6 +39,59 @@ function removeMailShieldPanel() {
 
 }
 
+/*
+ * ==========================================
+ * NOTIFICATION LIMITE ANALYSE
+ * ==========================================
+ */
+function showMailShieldPanelMessage(message, type = "error") {
+
+    const panel = document.getElementById(MAILSHIELD_PANEL_ID);
+
+    // Si le panneau n'existe pas, ne rien faire.
+    if (!panel) return;
+
+    // Supprimer l'ancienne notification.
+    const oldMessage = document.getElementById("mailshield-status-message");
+
+    if (oldMessage) {
+        oldMessage.remove();
+    }
+
+    const notification = document.createElement("div");
+
+    notification.id = "mailshield-status-message";
+    notification.innerText = message;
+
+    notification.style.padding = "12px";
+    notification.style.marginBottom = "15px";
+    notification.style.borderRadius = "8px";
+    notification.style.fontSize = "13px";
+    notification.style.lineHeight = "1.5";
+    notification.style.fontWeight = "500";
+
+    if (type === "error") {
+        notification.style.background = "#fce8e6";
+        notification.style.color = "#c5221f";
+        notification.style.border = "1px solid #f5c6c3";
+    } else {
+        notification.style.background = "#e6f4ea";
+        notification.style.color = "#137333";
+        notification.style.border = "1px solid #ceead6";
+    }
+
+    notification.setAttribute("role", "alert");
+
+    // Afficher la notification juste après l'en-tête.
+    const header = panel.firstElementChild;
+
+    if (header) {
+        header.insertAdjacentElement("afterend", notification);
+    } else {
+        panel.appendChild(notification);
+    }
+}
+
 
 /*
  * ==========================================

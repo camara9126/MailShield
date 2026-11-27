@@ -415,10 +415,10 @@ async function detectEmail() {
             saveRiskAnalysisToLaravel(email, risk)
                 .then(result => {
 
-                    console.log(
-                        "✅ MailShield — analyse enregistrée dans Laravel :",
-                        result.analysis?.id
-                    );
+                    // console.log(
+                    //     "✅ MailShield — analyse enregistrée dans Laravel :",
+                    //     result.analysis?.id
+                    // );
 
                 })
                 .catch(error => {
@@ -426,6 +426,11 @@ async function detectEmail() {
                     console.error(
                         "⚠️ MailShield — échec de l'enregistrement Laravel :",
                         error.message
+                    );
+
+                    showMailShieldPanelMessage(
+                        error.message || "Une erreur est survenue lors de l'enregistrement de l'analyse.",
+                        "error"
                     );
 
                 });

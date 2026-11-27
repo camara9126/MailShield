@@ -219,10 +219,9 @@ function incrementAnalysis() {
 
 }
 
-
 /*
  * ==========================================
- * vérifier les droits d'analyse
+ * Vérifier les droits d'analyse
  * ==========================================
  */
 
@@ -230,27 +229,32 @@ function canAnalyze() {
 
     return getUserData().then(data => {
 
-        const subscription =
-            data.subscription;
+        const subscription = data.subscription || {};
+        const usage = data.usage || {};
 
-        const usage =
-            data.usage;
+        const plan = subscription.plan || "free";
+        const status = subscription.status || "active";
+
+        const analysesToday =
+            Number(usage.analysesToday || 0);
 
 
         /*
          * ==============================
-         * ABONNEMENT PREMIUM
+         * PREMIUM ACTIF
          * ==============================
          */
 
         if (
-            subscription.plan === "premium" &&
-            subscription.status === "active"
+            plan === "premium" &&
+            status === "active"
         ) {
 
             return {
                 allowed: true,
-                reason: null
+                reason: null,
+                plan: "premium",
+                remaining: null
             };
 
         }
@@ -258,18 +262,21 @@ function canAnalyze() {
 
         /*
          * ==============================
-         * ABONNEMENT INACTIF
+         * PREMIUM INACTIF
          * ==============================
          */
 
         if (
-            subscription.status !== "active"
+            plan === "premium" &&
+            status !== "active"
         ) {
 
             return {
                 allowed: false,
                 reason:
-                    "Votre abonnement n'est pas actif."
+                    "Votre abonnement Premium n'est pas actif.",
+                plan: "premium",
+                remaining: 0
             };
 
         }
@@ -277,21 +284,43 @@ function canAnalyze() {
 
         /*
          * ==============================
-         * LIMITE FREE
+         * PLAN FREE
          * ==============================
          */
 
-        const dailyLimit = 10;
+        if (plan === "free") {
 
+            const dailyLimit = 3;
 
-        if (
-            usage.analysesToday >= dailyLimit
-        ) {
+            if (status !== "active") {
+
+                return {
+                    allowed: false,
+                    reason:
+                        "Votre compte Free n'est pas actif.",
+                    plan: "free",
+                    remaining: 0
+                };
+
+            }
+
+            if (analysesToday >= dailyLimit) {
+
+                return {
+                    allowed: false,
+                    reason:
+                        "Vous avez atteint la limite quotidienne de 3 analyses du plan Free.",
+                    plan: "free",
+                    remaining: 0
+                };
+
+            }
 
             return {
-                allowed: false,
-                reason:
-                    "Vous avez atteint la limite quotidienne du plan Free."
+                allowed: true,
+                reason: null,
+                plan: "free",
+                remaining: dailyLimit - analysesToday
             };
 
         }
@@ -299,18 +328,37 @@ function canAnalyze() {
 
         /*
          * ==============================
-         * AUTORISÉ
+         * PLAN INCONNU
          * ==============================
          */
 
         return {
-            allowed: true,
-            reason: null
+            allowed: false,
+            reason:
+                "Impossible de vérifier votre formule MailShield.",
+            plan: plan,
+            remaining: 0
+        };
+
+    }).catch(error => {
+
+        console.error(
+            "Erreur lors de la vérification des droits :",
+            error
+        );
+
+        return {
+            allowed: false,
+            reason:
+                "Impossible de vérifier vos droits d'analyse. Vérifiez votre connexion et réessayez.",
+            plan: null,
+            remaining: 0
         };
 
     });
 
 }
+
 
 
 /*

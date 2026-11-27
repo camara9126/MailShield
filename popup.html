@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailShield</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 320px;
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            text-align: center;
+        }
+
+        .logo {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            border-radius: 16px;
+            background: #e0e7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-size: 22px;
+        }
+
+        p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .footer {
+            margin-top: 18px;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="logo">🛡️</div>
+
+    <h2>Bienvenue sur MailShield</h2>
+
+    <p>
+        Connectez-vous à votre compte pour activer
+        votre protection contre les e-mails frauduleux.
+    </p>
+
+    <button id="loginButton">
+        Se connecter avec Laravel
+    </button>
+
+    <div class="footer">
+        Protection intelligente de vos e-mails
+    </div>
+
+    <script src="popup.js"></script>
+
+</body>
+</html>

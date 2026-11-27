@@ -242,7 +242,7 @@ async function loadLaravelHistory() {
             console.log("Analyses transmises :", historyToDisplay.length);
             console.log("Analyses par page :", analysesPerPage);
             console.log("Nombre total de pages :", totalPages);
-            console.log("Page actuelle :", currentPage);
+            console.log("Page actuelle :", currentPage); 
 
             if (historyToDisplay.length === 0) {
                 historyList.innerHTML =
