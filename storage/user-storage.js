@@ -225,7 +225,21 @@ function incrementAnalysis() {
  * ==========================================
  */
 
-function canAnalyze() {
+async function canAnalyze() {
+
+    // Vérifier d'abord la connexion Laravel
+    const authenticated = await isMailShieldAuthenticated();
+
+    if (!authenticated) {
+
+        return {
+            allowed: false,
+            reason: "Connectez-vous à votre compte MailShield pour activer l'analyse de vos emails.",
+            plan: null,
+            remaining: 0
+        };
+
+    }
 
     return getUserData().then(data => {
 

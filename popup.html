@@ -12,37 +12,65 @@
         }
 
         body {
-            width: 320px;
+            width: 340px;
             margin: 0;
-            padding: 25px;
+            padding: 24px;
             font-family: Arial, sans-serif;
             background: #f8fafc;
             color: #1e293b;
+        }
+
+        .header {
             text-align: center;
+            margin-bottom: 22px;
         }
 
         .logo {
-            width: 58px;
-            height: 58px;
-            margin: 0 auto 15px;
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 12px;
             border-radius: 16px;
             background: #e0e7ff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 30px;
+            font-size: 29px;
         }
 
         h2 {
-            margin: 0 0 10px;
+            margin: 0 0 7px;
             font-size: 22px;
         }
 
-        p {
+        .subtitle {
             color: #64748b;
             font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        .status-card {
+            padding: 15px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .status-label {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .status-value {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .user-name {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #475569;
         }
 
         button {
@@ -55,37 +83,132 @@
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btncode {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
         }
 
         button:hover {
             background: #1d4ed8;
         }
 
-        .footer {
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .logout-button {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .logout-button:hover {
+            background: #fecaca;
+        }
+
+        .code-section {
             margin-top: 18px;
-            font-size: 11px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        #statusMessage {
+            font-size: 12px;
+            line-height: 1.5;
+            color: #475569;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .footer {
+            margin-top: 22px;
+            text-align: center;
             color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .hidden {
+            display: none;
         }
     </style>
 </head>
 
 <body>
 
-    <div class="logo">🛡️</div>
+    <div class="header">
+        <div class="logo">🛡️</div>
+        <h2>MailShield</h2>
+        <div class="subtitle">
+            Votre protection contre les e-mails frauduleux.
+        </div>
+    </div>
 
-    <h2>Bienvenue sur MailShield</h2>
+    <div class="status-card">
+        <div class="status-label">ÉTAT DE VOTRE COMPTE</div>
 
-    <p>
-        Connectez-vous à votre compte pour activer
-        votre protection contre les e-mails frauduleux.
-    </p>
+        <div id="connectionStatus" class="status-value">
+            Vérification...
+        </div>
 
-    <button id="loginButton">
-        Se connecter avec Laravel
-    </button>
+        <div id="userName" class="user-name"></div>
+    </div>
+
+    <div id="loginSection">
+        <button id="loginButton">
+            Se connecter avec Laravel
+        </button>
+
+        <div class="code-section">
+            <div class="status-label">
+                Vous avez déjà généré un code depuis Laravel ?
+            </div>
+
+            <input
+                type="text"
+                id="authCode"
+                placeholder="Coller le code de connexion"
+            >
+
+            <button class="btncode" id="connectCodeButton">
+                Valider le code
+            </button>
+        </div>
+    </div>
+
+    <div id="accountSection" class="hidden">
+        <button id="dashboardButton">
+            Ouvrir mon espace MailShield
+        </button>
+
+        <button id="logoutButton" class="logout-button">
+            Déconnecter mon compte
+        </button>
+    </div>
+
+    <p id="statusMessage"></p>
 
     <div class="footer">
-        Protection intelligente de vos e-mails
+        MailShield — Protection intelligente des e-mails
     </div>
 
     <script src="popup.js"></script>

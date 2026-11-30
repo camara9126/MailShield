@@ -89,6 +89,52 @@ async function getAuthToken() {
 }
 
 
+async function isMailShieldAuthenticated() {
+
+    const token = await getAuthToken();
+
+    if (!token) {
+        return false;
+    }
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/user",
+            {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json",
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (response.status === 401) {
+
+            await chrome.storage.local.remove("mailshield_token");
+
+            return false;
+        }
+
+        if (!response.ok) {
+            return false;
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error(
+            "MailShield — vérification de connexion impossible :",
+            error
+        );
+
+        return false;
+    }
+}
+
+
 async function saveAuthToken(token) {
 
     if (!token) {

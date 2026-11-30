@@ -32,19 +32,6 @@
         }
     },
 
-  "web_accessible_resources": [
-      {
-          "resources": [
-              "dashboard.html",
-              "dashboard.css",
-              "dashboard.js"
-          ],
-          "matches": [
-              "https://mail.google.com/*"
-          ]
-      }
-  ],
-
   "content_scripts": [
     {
       "matches": ["https://mail.google.com/*"],
