@@ -695,16 +695,6 @@
             </button>
 
         </div>
-                    Créer un compte
-                </a>
-            </div>
-
-            <button class="menu-toggle" id="menuToggle"
-                aria-label="Ouvrir le menu" aria-expanded="false">
-                ☰
-            </button>
-
-        </div>
     </header>
 
     <!-- HERO -->
