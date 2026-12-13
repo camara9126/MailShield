@@ -1,0 +1,1614 @@
+* {
+  box-sizing: border-box;
+  }
+
+/* ==========================================
+BASE
+========================================== */
+
+body {
+margin: 0;
+
+
+font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+background:
+    #f4f7fb;
+
+color:
+    #172033;
+
+
+}
+
+.dashboard {
+max-width: 1200px;
+
+
+margin: 0 auto;
+
+padding: 32px;
+
+
+}
+
+/* ==========================================
+HEADER
+========================================== */
+
+
+/* Bouton de déconnexion */
+
+.header {
+    display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #111827,
+            #1f2937
+        );
+
+    color: white;
+
+    border-radius: 20px;
+
+    margin-bottom: 30px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 10px 30px rgba(15, 23, 42, 0.15);
+
+}
+
+#logoutButton {
+    padding: 10px 10px;
+    border: 1px solid #dc2626;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #dc2626;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#logoutButton:hover:not(:disabled) {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+#logoutButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+.header::after {
+
+
+content: "";
+
+position: absolute;
+
+width: 180px;
+height: 180px;
+
+border-radius: 50%;
+
+background:
+    rgba(255, 255, 255, 0.06);
+
+
+}
+
+.header h1 {
+
+
+position: relative;
+
+z-index: 1;
+
+margin: 0 0 8px;
+
+font-size: 30px;
+
+font-weight: 700;
+
+letter-spacing: -0.5px;
+
+
+}
+
+.header p {
+
+
+position: relative;
+
+z-index: 1;
+
+margin: 0;
+
+color:
+    #cbd5e1;
+
+font-size: 14px;
+
+
+}
+
+
+/* ==========================================
+TITRES
+========================================== */
+
+h2 {
+
+
+margin: 0 0 20px;
+
+font-size: 20px;
+
+font-weight: 700;
+
+color:
+    #172033;
+
+
+}
+
+/* ==========================================
+STATISTIQUES
+========================================== */
+
+.cards {
+
+
+display: grid;
+
+grid-template-columns:
+    repeat(3, 1fr);
+
+gap: 18px;
+
+
+}
+
+.card {
+
+
+position: relative;
+
+background:
+    #ffffff;
+
+padding: 22px;
+
+border-radius: 16px;
+
+min-height: 125px;
+
+display: flex;
+
+flex-direction: column;
+
+justify-content: space-between;
+
+border:
+    1px solid #e7ebf2;
+
+box-shadow:
+    0 5px 18px rgba(15, 23, 42, 0.05);
+
+transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+
+}
+
+.card:hover {
+
+
+transform:
+    translateY(-3px);
+
+box-shadow:
+    0 12px 25px rgba(15, 23, 42, 0.09);
+
+
+}
+
+.card-title {
+
+
+color:
+    #64748b;
+
+font-size: 13px;
+
+font-weight: 600;
+
+letter-spacing: 0.2px;
+
+
+}
+
+.card strong {
+
+
+font-size: 34px;
+
+line-height: 1;
+
+color:
+    #111827;
+
+
+}
+
+
+/* ==========================================
+   GRAPHIQUE DE RÉPARTITION DES RISQUES
+========================================== */
+
+.risk-chart-card {
+    margin-top: 24px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.risk-chart-card h3 {
+    margin: 0 0 20px;
+    color: #1f2937;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#riskChart {
+    width: 100%;
+    min-height: 220px;
+}
+
+.risk-chart-row {
+    margin-bottom: 18px;
+}
+
+.risk-chart-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 7px;
+    color: #374151;
+    font-size: 14px;
+}
+
+.risk-chart-track {
+    width: 100%;
+    height: 12px;
+    overflow: hidden;
+    background: #f3f4f6;
+    border-radius: 999px;
+}
+
+.risk-chart-bar {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+.risk-chart-bar.low {
+    background: #16a34a;
+}
+
+.risk-chart-bar.medium {
+    background: #f59e0b;
+}
+
+.risk-chart-bar.high {
+    background: #dc2626;
+}
+
+.risk-chart-bar.critical {
+    background: #7f1d1d;
+}
+
+.risk-chart-empty {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .risk-chart-card {
+        padding: 16px;
+    }
+
+    .risk-chart-card h3 {
+        font-size: 16px;
+    }
+}
+
+
+
+/* ==========================================
+   GRAPHIQUE D'ÉVOLUTION QUOTIDIENNE
+========================================== */
+
+#dailyAnalysisChart {
+    width: 100%;
+    min-height: 180px;
+}
+
+.daily-chart-row {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) 35px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.daily-chart-date {
+    color: #374151;
+    font-size: 13px;
+}
+
+.daily-chart-track {
+    width: 100%;
+    height: 14px;
+    overflow: hidden;
+    background: #f3f4f6;
+    border-radius: 999px;
+}
+
+.daily-chart-bar {
+    height: 100%;
+    min-width: 0;
+    background: #2563eb;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+.daily-chart-count {
+    text-align: right;
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.daily-chart-empty {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+@media (max-width: 480px) {
+    .daily-chart-row {
+        grid-template-columns: 85px minmax(0, 1fr) 25px;
+        gap: 8px;
+    }
+
+    .daily-chart-date {
+        font-size: 12px;
+    }
+}
+
+
+/* Conteneur parent qui va contenir les deux cartes */
+.risk-charts-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+}
+
+/* Style des cartes de graphiques */
+.risk-chart-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.risk-chart-card h3 {
+    margin: 0 0 15px 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.risk-chart-card > div {
+    flex: 1;
+    min-height: 300px;
+}
+
+/* Responsive : sur mobile, les graphiques passent en une seule colonne */
+@media (max-width: 768px) {
+    .risk-charts-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================
+COULEURS RISQUE
+========================================== */
+
+.card.low {
+
+
+border-left:
+    4px solid #22c55e;
+
+
+}
+
+.card.medium {
+
+
+border-left:
+    4px solid #f59e0b;
+
+
+}
+
+.card.high {
+
+
+border-left:
+    4px solid #ef4444;
+
+
+}
+
+.card.critical {
+
+
+border-left:
+    4px solid #991b1b;
+
+
+}
+
+/* ==========================================
+SIGNALS
+========================================== */
+
+.signals {
+
+
+margin-top: 28px;
+
+
+}
+
+.signal-card {
+
+
+background:
+    #ffffff;
+
+padding: 20px 24px;
+
+border-radius: 16px;
+
+display: flex;
+
+justify-content: space-between;
+
+align-items: center;
+
+border:
+    1px solid #e7ebf2;
+
+box-shadow:
+    0 5px 18px rgba(15, 23, 42, 0.05);
+
+
+}
+
+.signal-card span {
+
+
+color:
+    #475569;
+
+font-size: 14px;
+
+font-weight: 600;
+
+
+}
+
+.signal-card strong {
+
+
+font-size: 30px;
+
+color:
+    #ef4444;
+
+
+}
+
+/* ==========================================
+FILTRE
+========================================== */
+
+.history-filter {
+
+
+display: flex;
+
+align-items: center;
+
+justify-content: flex-end;
+
+gap: 10px;
+
+margin-top: 30px;
+
+margin-bottom: 15px;
+
+
+}
+
+.history-filter label {
+
+
+color:
+    #64748b;
+
+font-size: 14px;
+
+font-weight: 600;
+
+
+}
+
+#riskFilter {
+
+
+appearance: none;
+
+min-width: 175px;
+
+padding:
+    10px 38px 10px 14px;
+
+border:
+    1px solid #dbe2ea;
+
+border-radius: 10px;
+
+background:
+    #ffffff;
+
+color:
+    #1e293b;
+
+font-size: 14px;
+
+font-weight: 600;
+
+cursor: pointer;
+
+outline: none;
+
+box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.04);
+
+
+}
+
+#riskFilter:hover {
+
+
+border-color:
+    #94a3b8;
+
+
+}
+
+#riskFilter:focus {
+
+
+border-color:
+    #64748b;
+
+box-shadow:
+    0 0 0 3px rgba(100, 116, 139, 0.12);
+
+
+}
+
+/* ==========================================
+HISTORIQUE
+========================================== */
+
+.history {
+
+
+margin-top: 10px;
+
+
+}
+
+.history-list {
+
+
+display: flex;
+
+flex-direction: column;
+
+gap: 10px;
+
+
+}
+
+.history-item {
+
+
+background:
+    #ffffff;
+
+padding:
+    17px 20px;
+
+border-radius:
+    14px;
+
+display: flex;
+
+justify-content: space-between;
+
+align-items: center;
+
+gap: 20px;
+
+border:
+    1px solid #e7ebf2;
+
+box-shadow:
+    0 4px 14px rgba(15, 23, 42, 0.04);
+
+cursor: pointer;
+
+transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+
+
+}
+
+.history-item:hover {
+
+
+transform:
+    translateY(-2px);
+
+border-color:
+    #cbd5e1;
+
+box-shadow:
+    0 10px 22px rgba(15, 23, 42, 0.08);
+
+
+}
+
+.history-info {
+
+
+flex: 1;
+
+min-width: 0;
+
+
+}
+
+.history-sender {
+
+
+font-weight: 700;
+
+color:
+    #172033;
+
+margin-bottom: 5px;
+
+white-space: nowrap;
+
+overflow: hidden;
+
+text-overflow: ellipsis;
+
+
+}
+
+.history-subject {
+
+
+color:
+    #64748b;
+
+font-size: 13px;
+
+margin-top: 3px;
+
+white-space: nowrap;
+
+overflow: hidden;
+
+text-overflow: ellipsis;
+
+
+}
+
+.history-score {
+
+
+font-size: 17px;
+
+font-weight: 700;
+
+min-width: 80px;
+
+text-align: center;
+
+color:
+    #334155;
+
+
+}
+
+.history-level {
+
+
+min-width: 90px;
+
+padding:
+    7px 10px;
+
+border-radius:
+    8px;
+
+text-align: center;
+
+font-size: 12px;
+
+font-weight: 700;
+
+
+}
+
+/* ==========================================
+BADGES HISTORIQUE
+========================================== */
+
+.level-low {
+
+
+color:
+    #15803d;
+
+background:
+    #dcfce7;
+
+
+}
+
+.level-medium {
+
+
+color:
+    #b45309;
+
+background:
+    #fef3c7;
+
+
+}
+
+.level-high {
+
+
+color:
+    #b91c1c;
+
+background:
+    #fee2e2;
+
+
+}
+
+.level-critical {
+
+
+color:
+    #7f1d1d;
+
+background:
+    #fecaca;
+
+
+}
+
+/* ==========================================
+HISTORIQUE VIDE
+========================================== */
+
+.empty-history {
+
+
+background:
+    #ffffff;
+
+padding:
+    30px;
+
+border-radius:
+    14px;
+
+color:
+    #64748b;
+
+text-align:
+    center;
+
+border:
+    1px solid #e7ebf2;
+
+
+}
+
+/* ==========================================
+DÉTAIL DE L'ANALYSE
+========================================== */
+
+.analysis-detail {
+
+
+display:
+    none;
+
+background:
+    #ffffff;
+
+margin-top:
+    30px;
+
+padding:
+    28px;
+
+border-radius:
+    18px;
+
+border:
+    1px solid #e7ebf2;
+
+box-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.08);
+
+
+}
+
+.detail-header {
+
+
+display:
+    flex;
+
+justify-content:
+    space-between;
+
+align-items:
+    center;
+
+margin-bottom:
+    24px;
+
+padding-bottom:
+    18px;
+
+border-bottom:
+    1px solid #edf0f4;
+
+
+}
+
+.detail-header h2 {
+
+
+margin:
+    0;
+
+font-size:
+    20px;
+
+
+}
+
+#closeDetail {
+
+
+border:
+    none;
+
+background:
+    #f1f5f9;
+
+color:
+    #475569;
+
+width:
+    34px;
+
+height:
+    34px;
+
+border-radius:
+    9px;
+
+font-size:
+    16px;
+
+cursor:
+    pointer;
+
+transition:
+    background 0.2s ease;
+
+
+}
+
+#closeDetail:hover {
+
+
+background:
+    #e2e8f0;
+
+
+}
+
+#detailContent {
+
+
+color:
+    #374151;
+
+
+}
+
+.detail-actions {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.delete-analysis-button {
+    padding: 10px 16px;
+    border: 1px solid #dc2626;
+    border-radius: 8px;
+    background: #fff;
+    color: #dc2626;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.delete-analysis-button:hover:not(:disabled) {
+    background: #dc2626;
+    color: #fff;
+}
+
+.delete-analysis-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+SCORE DÉTAIL
+========================================== */
+
+.detail-score {
+
+
+display:
+    flex;
+
+align-items:
+    center;
+
+gap:
+    15px;
+
+margin-bottom:
+    22px;
+
+flex-wrap:
+    wrap;
+
+
+}
+
+.detail-score strong {
+
+
+font-size:
+    34px;
+
+color:
+    #111827;
+
+
+}
+
+.detail-level {
+
+
+font-size:
+    12px;
+
+font-weight:
+    700;
+
+text-transform:
+    uppercase;
+
+padding:
+    7px 11px;
+
+border-radius:
+    8px;
+
+
+}
+
+/* ==========================================
+RECOMMANDATION
+========================================== */
+
+.detail-recommendation {
+
+
+background:
+    #f8fafc;
+
+padding:
+    18px 20px;
+
+border-radius:
+    12px;
+
+margin-bottom:
+    25px;
+
+border-left:
+    4px solid #64748b;
+
+
+}
+
+.detail-recommendation strong {
+
+
+display:
+    block;
+
+margin-bottom:
+    7px;
+
+color:
+    #1e293b;
+
+
+}
+
+.detail-recommendation p {
+
+
+margin:
+    0;
+
+line-height:
+    1.6;
+
+color:
+    #64748b;
+
+
+}
+
+/* ==========================================
+SECTIONS DÉTAIL
+========================================== */
+
+.detail-section {
+
+
+margin-top:
+    26px;
+
+
+}
+
+.detail-section h3 {
+
+
+margin:
+    0 0 14px;
+
+font-size:
+    16px;
+
+color:
+    #1e293b;
+
+
+}
+
+/* ==========================================
+AVERTISSEMENTS
+========================================== */
+
+.warning-item {
+
+
+padding:
+    12px 14px;
+
+margin-bottom:
+    8px;
+
+background:
+    #fffbeb;
+
+border:
+    1px solid #fde68a;
+
+border-radius:
+    10px;
+
+font-size:
+    13px;
+
+line-height:
+    1.5;
+
+color:
+    #78350f;
+
+
+}
+
+/* ==========================================
+BREAKDOWN
+========================================== */
+
+.detail-breakdown {
+
+
+display:
+    grid;
+
+grid-template-columns:
+    repeat(2, 1fr);
+
+gap:
+    10px;
+
+
+}
+
+.detail-breakdown div {
+
+
+background:
+    #f8fafc;
+
+padding:
+    14px 16px;
+
+border:
+    1px solid #edf0f4;
+
+border-radius:
+    10px;
+
+color:
+    #475569;
+
+font-size:
+    13px;
+
+
+}
+
+.detail-breakdown strong {
+
+
+color:
+    #172033;
+
+margin-left:
+    4px;
+
+
+}
+
+/* ==========================================
+COULEURS DES NIVEAUX DÉTAIL
+========================================== */
+
+.risk-low {
+
+
+color:
+    #15803d;
+
+background:
+    #dcfce7;
+
+
+}
+
+.risk-medium {
+
+
+color:
+    #b45309;
+
+background:
+    #fef3c7;
+
+
+}
+
+.risk-high {
+
+
+color:
+    #b91c1c;
+
+background:
+    #fee2e2;
+
+
+}
+
+.risk-critical {
+
+
+color:
+    #7f1d1d;
+
+background:
+    #fecaca;
+
+
+}
+
+/* ==========================================
+STATUS
+========================================== */
+
+.status {
+
+
+margin-top:
+    22px;
+
+color:
+    #94a3b8;
+
+font-size:
+    13px;
+
+text-align:
+    center;
+
+
+}
+
+/* ==========================================
+RESPONSIVE
+========================================== */
+
+@media (max-width: 900px) {
+
+
+.cards {
+
+    grid-template-columns:
+        repeat(2, 1fr);
+}
+
+
+}
+
+@media (max-width: 700px) {
+
+
+.dashboard {
+
+    padding:
+        18px;
+}
+
+
+.header {
+
+    padding:
+        24px;
+
+    border-radius:
+        16px;
+}
+
+
+.header h1 {
+
+    font-size:
+        25px;
+}
+
+
+.cards {
+
+    grid-template-columns:
+        1fr;
+}
+
+
+.history-filter {
+
+    justify-content:
+        space-between;
+
+    align-items:
+        center;
+}
+
+
+#riskFilter {
+
+    min-width:
+        150px;
+}
+
+
+.history-item {
+
+    flex-direction:
+        column;
+
+    align-items:
+        flex-start;
+
+    gap:
+        10px;
+}
+
+
+.history-score,
+.history-level {
+
+    text-align:
+        left;
+}
+
+
+.history-level {
+
+    min-width:
+        auto;
+}
+
+
+.detail-breakdown {
+
+    grid-template-columns:
+        1fr;
+}
+
+
+.analysis-detail {
+
+    padding:
+        20px;
+}
+
+}
+
+
+/* ==========================================
+   MAILSHIELD — SECTION DE CONNEXION
+   ========================================== */
+
+.login-section {
+    width: 100%;
+    max-width: 460px;
+    box-sizing: border-box;
+    margin: 40px auto;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+}
+
+.login-section h2 {
+    margin: 0 0 12px;
+    color: #0f172a;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.login-section > p {
+    margin: 0 0 28px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#loginForm {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+#loginForm .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#loginForm label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#loginForm input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s,
+                background 0.2s;
+}
+
+#loginForm input::placeholder {
+    color: #94a3b8;
+}
+
+#loginForm input:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+#loginButton {
+    width: 100%;
+    margin-top: 4px;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+#loginButton:hover:not(:disabled) {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+#loginButton:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+#loginButton:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+#loginMessage {
+    margin: 0;
+    color: #dc2626;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#loginMessage:empty {
+    display: none;
+}
+
+/* Adaptation aux petits écrans */
+
+@media (max-width: 520px) {
+    .login-section {
+        margin: 20px auto;
+        padding: 24px 18px;
+        border-radius: 12px;
+    }
+
+    .login-section h2 {
+        font-size: 21px;
+    }
+}
+
+
+/* ==========================================
+   PAGINATION DE L'HISTORIQUE
+========================================== */
+
+.history-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0;
+    flex-wrap: wrap;
+}
+
+.history-pagination button {
+    padding: 10px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.history-pagination button:hover:not(:disabled) {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+.history-pagination button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#pageInfo {
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 480px) {
+    .history-pagination {
+        gap: 8px;
+    }
+
+    .history-pagination button {
+        padding: 9px 12px;
+    }
+}
+

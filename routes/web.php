@@ -1,0 +1,216 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\InvitationRegistrationController;
+use App\Http\Controllers\Admin\InvitationController;
+use App\Http\Controllers\Admin\TesterController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Api\AnalysisController;
+use App\Http\Controllers\Api\ExtensionAuthController;
+use App\Http\Controllers\SubscriptionController;
+use Illuminate\Support\Facades\DB;
+use App\Models\EmailAnalysis;
+use App\Models\AnalysisSignal;
+use App\Models\Subscription;
+
+
+Route::get('/', function () {
+    return view('sites.index');
+});
+
+// Guide installation MailShield
+Route::get('/guide-installation', function () {
+    return view('sites.guide-installation');
+})->name('installation.guide');
+
+
+// Route Dashboard Utilisateur
+Route::get('/dashboard', function () {
+
+    $user = auth()->user();
+
+    if ($user->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+
+    $userId = Auth::id();
+
+    // Vérifier si l'extension MailShield est connectée
+    $extensionConnected = $user->tokens()
+        ->where('name', 'MailShield Extension')
+        ->exists();
+
+    // Statistiques générales de l'utilisateur connecté
+    $stats = [
+        'total' => EmailAnalysis::where('user_id', $userId)->count(),
+
+        'low' => EmailAnalysis::where('user_id', $userId)
+            ->where('risk_level', 'low')->count(),
+
+        'medium' => EmailAnalysis::where('user_id', $userId)
+            ->where('risk_level', 'medium')->count(),
+
+        'high' => EmailAnalysis::where('user_id', $userId)
+            ->where('risk_level', 'high')->count(),
+
+        'critical' => EmailAnalysis::where('user_id', $userId)
+            ->where('risk_level', 'critical')->count(),
+
+        'average_score' => round(
+            EmailAnalysis::where('user_id', $userId)->avg('risk_score') ?? 0,
+            1
+        ),
+    ];
+
+    // Les 5 dernières analyses
+    $recentAnalyses = EmailAnalysis::where('user_id', $userId)
+        ->latest()
+        ->take(5)
+        ->get();
+
+    // Analyses des 7 derniers jours
+    $dailyAnalyses = EmailAnalysis::where('user_id', $userId)
+        ->where('created_at', '>=', now()->subDays(6)->startOfDay())
+        ->select(
+            DB::raw('DATE(created_at) as date'),
+            DB::raw('COUNT(*) as total')
+        )
+        ->groupBy(DB::raw('DATE(created_at)'))
+        ->orderBy('date')
+        ->get();
+
+    // Nombre total de signaux détectés
+    $totalSignals = AnalysisSignal::whereHas('emailAnalysis', function ($query) use ($userId) {
+        $query->where('user_id', $userId);
+    })->count();
+
+    return view('users.dashboard', compact(
+        'extensionConnected',
+        'stats',
+        'recentAnalyses',
+        'dailyAnalyses',
+        'totalSignals'
+    ));
+
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+
+
+// Admin routes
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('admin.dashboard');
+
+    Route::get('/utilisateurs', [DashboardController::class, 'utilisateurs'])
+        ->name('admin.utilisateurs');
+
+    Route::post('/invitations', [InvitationController::class, 'store'])
+        ->name('admin.invitations.store');
+
+    Route::patch('/testers/{user}/toggle-status', [TesterController::class, 'toggleStatus'])
+        ->name('admin.testers.toggle');
+
+    Route::patch('/subscriptions/{subscription}/send-payment-link', [
+        App\Http\Controllers\Admin\PlanController::class,
+        'sendPaymentLink'
+    ])->name('admin.subscriptions.send-payment-link');
+
+    Route::patch('/subscriptions/{subscription}/confirm-payment', [
+        App\Http\Controllers\Admin\PlanController::class,
+        'confirmPayment'
+    ])->name('admin.subscriptions.confirm-payment');
+
+});
+
+
+// Route Invitation
+Route::get('/register/invitation/{token}', [ InvitationRegistrationController::class, 'show'])
+    ->name('invitation.register');
+
+Route::post('/register/invitation/{token}', [InvitationRegistrationController::class,'register'])
+    ->name('invitation.register.store');
+
+
+// Route Historiques des Analyses et Details
+Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::get('/history', function (\Illuminate\Http\Request $request) {
+
+        $query = \App\Models\EmailAnalysis::where('user_id', auth()->id());
+
+        if ($request->filled('risk_level')) {
+            $query->where('risk_level', $request->risk_level);
+        }
+
+        if ($request->filled('search')) {
+            $query->where(
+                'sender',
+                'like',
+                '%' . $request->search . '%'
+            );
+        }
+
+        $analyses = $query
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('users.history', compact('analyses'));
+
+    })->name('history');
+
+    Route::get('/history/{analysis}', function (\App\Models\EmailAnalysis $analysis) {
+
+        abort_unless(
+            $analysis->user_id === auth()->id(),
+            404
+        );
+
+        $analysis->load('signals');
+
+        return view('users.analysis-detail', compact('analysis'));
+
+    })->name('history.show');
+
+   Route::delete('/history/{analysis}', [AnalysisController::class, 'destroy'])->name('history.destroy');
+});
+
+
+// Route des Subscriptions
+Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::get('/subscription', [SubscriptionController::class,'index'])
+        ->name('subscription');
+    Route::post('/subscription/request-premium', [SubscriptionController::class,'requestPremium'])
+        ->name('subscription.request-premium');
+});
+
+// Connexion Application et Extension
+Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::get('/extension/connect', function () {
+
+        $user = auth()->user();
+        // Vérifier si l'extension MailShield est connectée
+        $extensionConnected = $user->tokens()
+            ->where('name', 'MailShield Extension')
+            ->exists();
+
+        return view('extension.connect', compact('extensionConnected'));
+    })->name('extension.connect');
+
+    Route::post('/extension/generate-code', [ExtensionAuthController::class, 'generateCode'])
+        ->middleware('throttle:3,1')
+        ->name('extension.generate-code');
+
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';
