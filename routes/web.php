@@ -19,10 +19,19 @@ Route::get('/', function () {
     return view('sites.index');
 });
 
+Route::get('/test', function () {
+    return view('welcome');
+});
+
 // Guide installation MailShield
 Route::get('/guide-installation', function () {
     return view('sites.guide-installation');
 })->name('installation.guide');
+
+// Politique de confidentialité
+Route::get('/privacy-policy', function () {
+    return view('sites.privacy-policy');
+})->name('privacy-policy');
 
 
 // Route Dashboard Utilisateur

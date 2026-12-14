@@ -11,12 +11,12 @@
 
     <link rel="icon" href="{{ asset('logo/logo.png') }}">
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-        <!-- Scripts -->
-        <!-- @vite(['resources/css/app.css', 'resources/js/app.js']) -->
+    <!-- Scripts -->
+    <!-- @vite(['resources/css/app.css', 'resources/js/app.js']) -->
         
     <style>
         * {
@@ -353,96 +353,104 @@
     </div>
 
     <script>
-        const userMenuButton = document.getElementById('userMenuButton');
-        const userDropdown = document.getElementById('userDropdown');
+const userMenuButton = document.getElementById('userMenuButton');
+const userDropdown = document.getElementById('userDropdown');
 
-        userMenuButton.addEventListener('click', function (event) {
-            event.stopPropagation();
-            userDropdown.classList.toggle('active');
-        });
+userMenuButton.addEventListener('click', function (event) {
+    event.stopPropagation();
+    userDropdown.classList.toggle('active');
+});
 
-        document.addEventListener('click', function (event) {
-            if (!userDropdown.contains(event.target) &&
-                !userMenuButton.contains(event.target)) {
-                userDropdown.classList.remove('active');
-            }
-        });
+document.addEventListener('click', function (event) {
+    if (!userDropdown.contains(event.target) &&
+        !userMenuButton.contains(event.target)) {
+        userDropdown.classList.remove('active');
+    }
+});
 
-        const button = document.getElementById('connectButton');
-        const codeContainer = document.getElementById('codeContainer');
-        const authCode = document.getElementById('authCode');
-        const message = document.getElementById('message');
+const button = document.getElementById('connectButton');
+const codeContainer = document.getElementById('codeContainer');
+const authCode = document.getElementById('authCode');
+const message = document.getElementById('message');
 
-        button.addEventListener('click', async () => {
-            button.disabled = true;
-            message.textContent = 'Génération du code...';
+button.addEventListener('click', async () => {
+    button.disabled = true;
+    message.textContent = 'Génération du code...';
 
-            try {
-                const response = await fetch(
-                    "{{ route('extension.generate-code') }}",
-                    {
-                        method: 'POST',
-                        headers: {
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': document
-                                .querySelector('meta[name="csrf-token"]')
-                                .content
-                        }
-                    }
-                );
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(
-                        data.message || 'Impossible de générer le code.'
-                    );
-                }
-
-                authCode.value = data.code;
-                codeContainer.style.display = 'block';
-
-                button.disabled = true;
-                button.textContent = 'Code généré';
-
-                message.textContent = 'Votre code est valide pendant 2 minutes.';
-                message.style.color = '#16a34a';
-                let remainingSeconds = data.expires_in;
-
-                const countdown = document.getElementById('countdown');
-
-                const timer = setInterval(() => {
-                    remainingSeconds--;
-
-                    const minutes = Math.floor(remainingSeconds / 60);
-                    const seconds = remainingSeconds % 60;
-
-                    countdown.textContent =
-                        `Expiration dans : ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-
-                    if (remainingSeconds <= 0) {
-                        clearInterval(timer);
-
-                        countdown.textContent = 'Code expiré.';
-
-                        authCode.value = '';
-                        button.disabled = false;
-                        button.textContent = 'Générer un nouveau code';
-
-                        codeContainer.style.display = 'none';
-
-                        message.textContent = 'Votre code a expiré. Vous pouvez en générer un nouveau.';
-                        message.style.color = '#dc2626';
-                    }
-                }, 1000);
-            } catch (error) {
-                message.textContent = error.message;
-            } finally {
-                if (!authCode.value) {
-                    button.disabled = false;
+    try {
+        const response = await fetch(
+            "{{ route('extension.generate-code') }}",
+            {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document
+                        .querySelector('meta[name="csrf-token"]')
+                        .content
                 }
             }
-        });
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || 'Impossible de générer le code.'
+            );
+        }
+
+        authCode.value = data.code;
+        codeContainer.style.display = 'block';
+
+        button.disabled = true;
+        button.textContent = 'Code généré';
+
+        message.textContent = 'Votre code est valide pendant 2 minutes.';
+        message.style.color = '#16a34a';
+        let remainingSeconds = data.expires_in;
+
+        const countdown = document.getElementById('countdown');
+
+        // ⚠️ OPTION 1 : Rafraîchir la page IMMÉDIATEMENT après l'activation du décompte
+        // Décommentez la ligne ci-dessous si vous voulez rafraîchir tout de suite
+        // location.reload();
+
+        const timer = setInterval(() => {
+            remainingSeconds--;
+
+            const minutes = Math.floor(remainingSeconds / 60);
+            const seconds = remainingSeconds % 60;
+
+            countdown.textContent =
+                `Expiration dans : ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            if (remainingSeconds <= 0) {
+                clearInterval(timer);
+
+                countdown.textContent = 'Code expiré.';
+
+                authCode.value = '';
+                button.disabled = false;
+                button.textContent = 'Générer un nouveau code';
+
+                codeContainer.style.display = 'none';
+
+                message.textContent = 'Votre code a expiré. Vous pouvez en générer un nouveau.';
+                message.style.color = '#dc2626';
+
+                // ✅ OPTION 2 : Rafraîchir la page À LA FIN du décompte
+                // Décommentez la ligne ci-dessous si vous voulez rafraîchir après expiration
+                location.reload();
+            }
+        }, 1000);
+    } catch (error) {
+        message.textContent = error.message;
+    } finally {
+        if (!authCode.value) {
+            button.disabled = false;
+        }
+    }
+});
     </script>
 </body>
 </html>

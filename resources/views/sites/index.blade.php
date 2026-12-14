@@ -671,6 +671,7 @@
                 <a href="#fonctionnalites">Fonctionnalités</a>
                 <a href="#fonctionnement">Comment ça marche</a>
                 <a href="#installation">Installation</a>
+                <a href="{{ route('privacy-policy') }}" target="_blank">Politique de confidentialité</a>
             </nav>
 
             <div class="nav-actions">
