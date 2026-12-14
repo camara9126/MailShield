@@ -270,7 +270,7 @@
                 <a href="#fonctionnalites">Fonctionnalités</a>
                 <a href="#fonctionnement">Comment ça marche</a>
                 <a href="{{ route('installation.guide') }}">Guide d'installation</a>
-                <a href="{{ route('privacy-policy') }}" target="_blank">Politique de confidentialité</a>
+                <!-- <a href="{{ route('privacy-policy') }}" target="_blank">Politique de confidentialité</a> -->
                 <div class="mobile-nav-actions">
                     @auth
                         <a class="btn btn-outline" href="{{ url('/dashboard') }}">Mon espace</a>

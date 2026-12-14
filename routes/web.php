@@ -16,12 +16,12 @@ use App\Models\Subscription;
 
 
 Route::get('/', function () {
-    return view('sites.index');
+    return view('sites.welcome');
 });
 
-Route::get('/test', function () {
-    return view('welcome');
-});
+// Route::get('/test', function () {
+//     return view('sites.index');
+// });
 
 // Guide installation MailShield
 Route::get('/guide-installation', function () {
