@@ -229,7 +229,7 @@
                     Mon profil
                 </a>
                 
-                <a href="{{ route('admin.utilisateurs') }}">
+                <a href="">
                     Utilisateurs
                 </a>
 
@@ -278,9 +278,9 @@
                         <p>{{ $error }}</p>
                     @endforeach
                 </div>
-            @endif
-            
-            <div class="cards grid grid-cols-2 sm:grid-cols-2 lg:grid-cols- gap-6">
+            @endif         
+
+            <!-- <div class="cards grid grid-cols-2 sm:grid-cols-2 lg:grid-cols- gap-6">
 
                 <div class="bg-white rounded-xl shadow p-6">
                     <p class="text-sm text-gray-500">Total des Utilisateurs</p>
@@ -310,7 +310,7 @@
                     </h3>
                 </div>
 
-            </div>
+            </div> -->
 
             <!-- Statistiques commerciales -->
             <div class="cards mt-10">
@@ -319,26 +319,41 @@
                     Statistiques commerciales
                 </h3>
 
-                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-5">
 
                     <div class="bg-white rounded-xl shadow p-5">
                         <p class="text-sm text-gray-500">Abonnements Free actifs</p>
                         <h3 class="text-3xl font-bold text-gray-700 mt-2">
-                            {{ $commercialStats['active_free'] }}
+                            <a href="{{ route('admin.subscriptions.free') }}" class="text-gray-700 hover:text-gray-900">
+                                {{ $commercialStats['active_free'] }}
+                            </a>
                         </h3>
                     </div>
 
                     <div class="bg-white rounded-xl shadow p-5">
                         <p class="text-sm text-gray-500">Abonnements Premium actifs</p>
                         <h3 class="text-3xl font-bold text-blue-700 mt-2">
-                            {{ $commercialStats['active_premium'] }}
+                            <a href="{{ route('admin.subscriptions.premium') }}" class="text-blue-700 hover:text-blue-900">
+                                {{ $commercialStats['active_premium'] }}
+                            </a>
                         </h3>
                     </div>
 
                     <div class="bg-white rounded-xl shadow p-5">
                         <p class="text-sm text-gray-500">Paiements en attente</p>
                         <h3 class="text-3xl font-bold text-orange-600 mt-2">
-                            {{ $commercialStats['pending_payments'] }}
+                            <a href="{{ route('admin.subscriptions.pending-payments') }}" class="text-orange-600 hover:text-orange-800">
+                                {{ $commercialStats['pending_payments'] }}
+                            </a>
+                        </h3>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow p-5">
+                        <p class="text-sm text-gray-500">Paiements à valider</p>
+                        <h3 class="text-3xl font-bold text-orange-600 mt-2">
+                            <a href="{{ route('admin.subscriptions.premium-requests') }}" class="text-orange-600 hover:text-orange-800">
+                                {{ $commercialStats['verification_pending'] }}
+                            </a>
                         </h3>
                     </div>
 

@@ -480,17 +480,126 @@
                     && $subscription->status === 'active'
                     && (!$subscription->starts_at || $subscription->starts_at->lte(now()))
                     && (!$subscription->ends_at || $subscription->ends_at->gte(now()));
+                    
+                $paymentPending = $subscription && $subscription->status === 'payment_pending';
+
+                $pending= $subscription && $subscription->status === 'pending';
 
                 $statusLabel = $isActive
-                    ? 'Actif'
-                    : (($subscription && $subscription->status === 'pending')
+                        ? 'Actif'
+                    :($paymentPending
+                        ? 'Paiement en attente'
+                    : ($pending
                         ? 'En attente'
-                        : 'Inactif');
+                    : 'Inactif'));
 
                 $usagePercent = $dailyLimit > 0
                     ? min(100, ($analysesToday / $dailyLimit) * 100)
                     : 0;
+
             @endphp
+
+            <!-- Demande de paiement en attente -->
+            @if($pendingSubscription && $pendingSubscription->status === 'payment_pending')
+
+                <section class="card" style="margin-bottom: 25px;">
+
+                    <h3>💳 Confirmer votre paiement Premium</h3>
+
+                    <p class="muted" style="margin-bottom: 15px;">
+                        Vous avez sélectionné
+                        <strong>
+                            {{ $pendingSubscription->payment_method === 'wave' ? 'Wave' : 'Orange Money' }}
+                        </strong>
+                        pour votre abonnement Premium de
+                        <strong>2 000 FCFA</strong>.
+                    </p>
+
+                    <p class="muted" style="margin-bottom: 15px;">
+                        Après avoir effectué votre paiement, saisissez votre référence
+                        de transaction ci-dessous.
+                    </p>
+
+                    <form method="POST" action="{{ route('subscription.payment-reference') }}">
+
+                        @csrf
+
+                        <label for="payment_reference" style="display:block; margin-bottom:8px; font-weight:600;">
+                            Référence de transaction
+                        </label>
+
+                        <input
+                            type="text"
+                            id="payment_reference"
+                            name="payment_reference"
+                            value="{{ old('payment_reference') }}"
+                            placeholder="Exemple : OM123456789"
+                            required
+                            minlength="5"
+                            maxlength="100"
+                            style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px;"
+                        >
+
+                        @error('payment_reference')
+                            <p style="color:#dc2626; font-size:13px; margin-bottom:12px;">
+                                {{ $message }}
+                            </p>
+                        @enderror
+
+                        <button type="submit" class="btn">
+                            Envoyer ma référence
+                        </button>
+
+                    </form>
+
+                </section>
+
+            @elseif($pendingSubscription && $pendingSubscription->status === 'verification_pending')
+
+                <section class="card" style="margin-bottom: 25px;">
+
+                    <h3>⏳ Paiement en cours de vérification</h3>
+
+                    <p class="muted">
+                        Votre référence de transaction a bien été reçue.
+                        Notre équipe procède actuellement à la vérification de votre paiement.
+                    </p>
+
+                    <p style="margin-top:12px;">
+                        <strong>Référence :</strong>
+                        {{ $pendingSubscription->payment_reference }}
+                    </p>
+
+                </section>
+
+            @endif  
+
+            <!-- Rappel d'expiration du Premium -->
+            @if($isPremium && $premiumDaysRemaining !== null)
+
+                <section class="">
+                    <div style="margin-top: 20px; margin-bottom: 20px; padding: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;">
+                    
+                        <h2 style="color: #1e40af; margin-bottom: 8px;">⏳ Votre abonnement Premium expire bientôt</h2>
+                        <p style="color: #1e40af; margin-bottom: 15px;">
+                            Votre abonnement Premium est actif, mais il expirera dans <b>{{ $premiumDaysRemaining }} jour(s)</b>.
+                            Pour continuer à bénéficier des avantages Premium, veuillez renouveler votre abonnement.
+                        </p>
+                        
+                        <form method="POST" action="{{ route('subscription.request-premium') }}">
+                            @csrf
+
+                            <button type="submit" class="btn"
+                            style="display: inline-block; background: #2563eb; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+                            Renouveler  Mon abonnement Premium
+                            </button>
+
+                           
+                        </form>
+                    </div>
+                </section>
+
+            @endif
 
             <section class="cards">
 
@@ -502,7 +611,7 @@
                         {{ ucfirst($plan) }}
                     </div>
 
-                    <span class="status {{ $isActive ? '' : (($statusLabel === 'En attente') ? 'pending' : 'inactive') }}">
+                    <span class="status {{ $isActive ? '' : (($statusLabel === 'En attente') ? 'pending' :  'inactive') }}">
                         {{ $statusLabel }}
                     </span>
 
@@ -563,53 +672,27 @@
                 </div>
             </section>
 
-            <section class="card">
-                    @if(
-                        $subscription &&
-                        $subscription->plan === 'premium' &&
-                        in_array($subscription->status, ['pending', 'payment_pending']) &&
-                        !empty($subscription->payment_url)
-                    )
-                        <div style="margin-top: 20px; padding: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;">
+            
+            @if(!$isPremium)
 
-                            <h4 style="color: #1e40af; margin-bottom: 8px;">
-                                Votre lien de paiement est disponible
-                            </h4>
+                <section class="premium-card">
 
-                            <p style="color: #1e40af; margin-bottom: 15px;">
-                                L'administrateur vous a envoyé un lien pour régler votre abonnement Premium.
-                            </p>
+                    <h2>🚀 Passez à MailShield Premium</h2>
 
-                            <a href="{{ $subscription->payment_url }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style="display: inline-block; background: #2563eb; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;">
-                                Payer maintenant
-                            </a>
+                    <p>
+                        Profitez d'une protection renforcée sans limite quotidienne
+                        d'analyse de vos emails.
+                    </p>
 
-                        </div>
-                    @endif
-            </section>
+                    <div class="features">
 
-            <section class="premium-card">
+                        <div class="feature">✓ Analyses illimitées</div>
+                        <div class="feature">✓ Accès sans quota quotidien</div>
+                        <div class="feature">✓ Protection continue</div>
+                        <div class="feature">✓ Suivi de vos analyses</div>
 
-                <h2>🚀 Passez à MailShield Premium</h2>
-
-                <p>
-                    Profitez d'une protection renforcée sans limite quotidienne
-                    d'analyse de vos emails.
-                </p>
-
-                <div class="features">
-
-                    <div class="feature">✓ Analyses illimitées</div>
-                    <div class="feature">✓ Accès sans quota quotidien</div>
-                    <div class="feature">✓ Protection continue</div>
-                    <div class="feature">✓ Suivi de vos analyses</div>
-
-                </div>
-
-                @if(!$isPremium)
+                    </div>
+                    
                     <form method="POST" action="{{ route('subscription.request-premium') }}">
                         @csrf
 
@@ -618,15 +701,9 @@
                         </button>
                     </form>
 
-                @else
+                </section>
 
-                    <button class="btn" disabled style="opacity:0.7;">
-                        Vous possédez déjà Premium
-                    </button>
-
-                @endif
-
-            </section>
+            @endif
 
             <section class="card">
 

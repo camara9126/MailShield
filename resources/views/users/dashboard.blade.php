@@ -725,6 +725,44 @@
 
         <main>
             <section class="overview">
+
+                @if ($showPremiumReminder)
+                    <div class="bg-amber-50 border border-amber-300 rounded-xl p-5 mb-6">
+
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+
+                            <div>
+                                <h3 class="text-lg font-bold text-amber-900">
+                                    ⏳ Votre abonnement Premium expire bientôt
+                                </h3>
+
+                                <p class="text-sm text-amber-800 mt-2">
+                                    @if ($premiumDaysRemaining === 0)
+                                        Votre abonnement Premium expire aujourd'hui.
+                                    @elseif ($premiumDaysRemaining === 1)
+                                        Votre abonnement Premium expire demain.
+                                    @else
+                                        Votre abonnement Premium expire dans
+                                        {{ $premiumDaysRemaining }} jours.
+                                    @endif
+                                </p>
+
+                                <p class="text-xs text-amber-700 mt-2">
+                                    Date de fin :
+                                    {{ $premiumSubscription->ends_at->format('d/m/Y') }}
+                                </p>
+                            </div>
+
+                            <a href="{{ route('subscription') }}"
+                            class="inline-block text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-3 rounded-lg transition">
+                                Renouveler mon abonnement
+                            </a>
+
+                        </div>
+
+                    </div>
+                @endif
+
                 @if (!$extensionConnected)
                     <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-6">
 
@@ -742,7 +780,7 @@
                             </div>
 
                             <a href="{{ route('extension.connect') }}"
-                            class="inline-block text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-3 rounded-lg transition">
+                            class="inline-block text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-2 rounded-lg transition">
                                 Connecter mon extension
                             </a>
 

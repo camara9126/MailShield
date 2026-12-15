@@ -41,11 +41,12 @@ class DashboardController extends Controller
 
         $recentAnalyses = \App\Models\EmailAnalysis::with('user')->latest()->take(5)->get();
 
-        $premiumRequests = \App\Models\Subscription::with('user')->where('plan', 'premium')
+        $premiumRequests = \App\Models\Subscription::with('user')->where('plan', 'free')
             ->whereIn('status', ['pending', 'payment_pending'])
             ->latest()
             ->get();
 
+       
         $commercialStats = [
             'active_free' => \App\Models\Subscription::where('plan', 'free')
                 ->where('status', 'active')
@@ -55,14 +56,21 @@ class DashboardController extends Controller
                 ->where('status', 'active')
                 ->count(),
 
+            // Demandes en attente de choix ou de paiement
             'pending_payments' => \App\Models\Subscription::where('plan', 'premium')
                 ->whereIn('status', ['pending', 'payment_pending'])
+                ->count(),
+
+            // Paiements soumis et à vérifier
+            'verification_pending' => \App\Models\Subscription::where('plan', 'premium')
+                ->where('status', 'verification_pending')
                 ->count(),
 
             'total_revenue' => \App\Models\Subscription::where('plan', 'premium')
                 ->where('status', 'active')
                 ->sum('price'),
         ];
+
 
         return view('admin.dashboard', compact(
             'stats',
@@ -77,15 +85,5 @@ class DashboardController extends Controller
         ));
     }
 
-    public function utilisateurs()
-    {
-        $utilisateurs = \App\Models\User::with('subscriptions')->where('role', '!=', 'admin')->latest()->get();
-
-        $subscriptions = \App\Models\Subscription::with('user')
-            ->latest()
-            ->get();
-
-        return view('admin.utilisateurs', compact('utilisateurs', 'subscriptions'));
-    }
     
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\InvitationRegistrationController;
 use App\Http\Controllers\Admin\InvitationController;
 use App\Http\Controllers\Admin\TesterController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Api\AnalysisController;
 use App\Http\Controllers\Api\ExtensionAuthController;
 use App\Http\Controllers\SubscriptionController;
@@ -50,6 +51,26 @@ Route::get('/dashboard', function () {
         ->where('name', 'MailShield Extension')
         ->exists();
 
+    // Vérifier l'abonnement Premium actif
+    $premiumSubscription = Subscription::where('user_id', $userId)
+        ->where('plan', 'premium')
+        ->where('status', 'active')
+        ->latest('ends_at')
+        ->first();
+
+    // Calculer les jours restants
+    $premiumDaysRemaining = null;
+
+    if ($premiumSubscription && $premiumSubscription->ends_at) {
+        $premiumDaysRemaining = now()->startOfDay()
+            ->diffInDays($premiumSubscription->ends_at->startOfDay(), false);
+    }
+
+    // Afficher le rappel dans les 5 derniers jours
+    $showPremiumReminder = $premiumDaysRemaining !== null
+        && $premiumDaysRemaining >= 0
+        && $premiumDaysRemaining <= 5;
+        
     // Statistiques générales de l'utilisateur connecté
     $stats = [
         'total' => EmailAnalysis::where('user_id', $userId)->count(),
@@ -99,7 +120,10 @@ Route::get('/dashboard', function () {
         'stats',
         'recentAnalyses',
         'dailyAnalyses',
-        'totalSignals'
+        'totalSignals',
+        'premiumSubscription',
+        'premiumDaysRemaining',
+        'showPremiumReminder'
     ));
 
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -112,8 +136,29 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('admin.dashboard');
 
-    Route::get('/utilisateurs', [DashboardController::class, 'utilisateurs'])
-        ->name('admin.utilisateurs');
+    // Abonnés Premium
+    Route::get('/abonnes-premium', [PlanController::class, 'premiumSubscribers'])
+        ->name('admin.subscriptions.premium');
+
+    // Abonnés Free
+    Route::get('/abonnes-free', [PlanController::class, 'freeSubscribers'])
+        ->name('admin.subscriptions.free');
+
+    // Paiements en attente
+    Route::get('/paiements-en-attente', [PlanController::class, 'pendingPayments'])
+        ->name('admin.subscriptions.pending-payments');
+
+    // Paiements à vérifier
+    Route::patch('/subscriptions/{subscription}/send-payment-link', [PlanController::class, 'sendPaymentLink'])
+        ->name('admin.subscriptions.send-payment-link');
+
+    // Confirmation de paiement
+    Route::patch('/subscriptions/{subscription}/confirm-payment', [PlanController::class, 'confirmPayment'])
+        ->name('admin.subscriptions.confirm-payment');
+
+    // Liste des demandes Premium à valider
+    Route::get('/paiements-premium', [PlanController::class, 'premiumRequests'])
+        ->name('admin.subscriptions.premium-requests'); 
 
     Route::post('/invitations', [InvitationController::class, 'store'])
         ->name('admin.invitations.store');
@@ -121,15 +166,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::patch('/testers/{user}/toggle-status', [TesterController::class, 'toggleStatus'])
         ->name('admin.testers.toggle');
 
-    Route::patch('/subscriptions/{subscription}/send-payment-link', [
-        App\Http\Controllers\Admin\PlanController::class,
-        'sendPaymentLink'
-    ])->name('admin.subscriptions.send-payment-link');
-
-    Route::patch('/subscriptions/{subscription}/confirm-payment', [
-        App\Http\Controllers\Admin\PlanController::class,
-        'confirmPayment'
-    ])->name('admin.subscriptions.confirm-payment');
+    
 
 });
 
@@ -194,6 +231,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('subscription');
     Route::post('/subscription/request-premium', [SubscriptionController::class,'requestPremium'])
         ->name('subscription.request-premium');
+    Route::post('/subscription/payment-method', [SubscriptionController::class, 'selectPaymentMethod'])
+    ->name('subscription.payment-method');
+    Route::post('/subscription/payment-reference', [SubscriptionController::class, 'submitPaymentReference'])
+    ->name('subscription.payment-reference');
 });
 
 // Connexion Application et Extension

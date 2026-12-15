@@ -8,6 +8,7 @@ use App\Models\Subscription;
 
 class PlanController extends Controller
 {
+    // Envoyer un lien de paiement pour une demande Premium
     public function sendPaymentLink(Request $request, Subscription $subscription)
     {
         $request->validate([
@@ -28,14 +29,85 @@ class PlanController extends Controller
     }
 
 
+    // Liste des abonnés Premium actifs
+    public function premiumSubscribers()
+    {
+        $subscribers = Subscription::with('user')
+            ->where('plan', 'premium')
+            ->where('status', 'active')
+            ->where(function ($query) {
+                $query->whereNull('starts_at')
+                    ->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($query) {
+                $query->whereNull('ends_at')
+                    ->orWhere('ends_at', '>=', now());
+            })
+            ->latest('id')
+            ->get();
+
+        return view('admin.premium-subscribers', compact('subscribers'));
+    }
+
+
+    // Liste des abonnés Free actifs
+    public function freeSubscribers()
+    {
+        $subscribers = Subscription::with('user')
+            ->where('plan', 'free')
+            ->where('status', 'active')
+            ->where(function ($query) {
+                $query->whereNull('starts_at')
+                    ->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($query) {
+                $query->whereNull('ends_at')
+                    ->orWhere('ends_at', '>=', now());
+            })
+            ->latest('id')
+            ->get();
+
+        return view('admin.free-subscribers', compact('subscribers'));
+    }
+
+
+    // Liste des paiements en attente
+    public function pendingPayments()
+    {
+        $payments = Subscription::with('user')
+            ->where('plan', 'premium')
+            ->whereIn('status', ['pending', 'payment_pending'])
+            ->latest('id')
+            ->get();
+
+        return view('admin.pending-payments', compact('payments'));
+    }
+
+    // Liste des demandes Premium à valider (paiements soumis et à vérifier)
+    public function premiumRequests()
+    {
+        $payments = Subscription::with('user')
+            ->where('plan', 'premium')
+            ->where('status', 'verification_pending')
+            ->latest('id')
+            ->get();
+
+        return view('admin.premium-requests', compact('payments'));
+    }
+   
+    // Confirmer un paiement pour une demande Premium
     public function confirmPayment(Subscription $subscription)
     {
         if (
             $subscription->plan !== 'premium' ||
-            $subscription->status !== 'payment_pending' ||
-            empty($subscription->payment_url)
+            $subscription->status !== 'verification_pending' ||
+            empty($subscription->payment_reference) ||
+            empty($subscription->payment_method)
         ) {
-            return back()->with('error', 'Cette demande ne peut pas être confirmée.');
+            return back()->with(
+                'error',
+                'Cette demande ne peut pas être confirmée. Vérifiez la référence et le statut du paiement.'
+            );
         }
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($subscription) {
@@ -47,7 +119,7 @@ class PlanController extends Controller
                     'status' => 'cancelled',
                 ]);
 
-            // Activer le Premium
+            // Activer le Premium pendant 30 jours
             $subscription->update([
                 'price' => 2000,
                 'status' => 'active',
@@ -56,14 +128,12 @@ class PlanController extends Controller
                 'payment_confirmed_at' => now(),
             ]);
 
-            // Supprimer l'ancien Plan(Free)
-            // $oldsubscription = Subscription::where('user_id', $subscription->user_id)
-            //     ->where('status', 'cancelled')
-            //     ->delete();
-                
         });
 
-        return back()->with('success', 'Paiement confirmé. L’abonnement Premium est maintenant actif.');
+        return back()->with(
+            'success',
+            'Paiement confirmé. L’abonnement Premium est maintenant actif.'
+        );
     }
 
 }

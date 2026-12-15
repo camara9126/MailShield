@@ -18,6 +18,8 @@ class Subscription extends Model
         'payment_sent_at',
         'payment_confirmed_at',
         'admin_note',
+        'payment_method',
+        'payment_reference',
     ];
 
     protected $casts = [
