@@ -84,9 +84,9 @@ class SasPayWebhookController extends Controller
             'transaction_id' => $data['id'] ?? null,
             'reference' => $data['reference'] ?? null,
             'status' => $data['status'] ?? null,
-            'metadata_present' => isset($data['metadata']),
+            'metadata' => $data['metadata'] ?? null,
+            'payload_keys' => array_keys($data),
         ]);
-
         return response()->json([
             'success' => true,
             'message' => 'Notification reçue.',
