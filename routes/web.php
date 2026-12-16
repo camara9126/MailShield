@@ -136,6 +136,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('admin.dashboard');
 
+    // Liste des testeurs(Utilisateurs)
+    Route::get('/testers', [TesterController::class, 'index'])
+        ->name('admin.utilisateurs');
+
     // Abonnés Premium
     Route::get('/abonnes-premium', [PlanController::class, 'premiumSubscribers'])
         ->name('admin.subscriptions.premium');

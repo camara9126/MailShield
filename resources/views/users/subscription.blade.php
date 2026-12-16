@@ -693,13 +693,25 @@
 
                     </div>
                     
-                    <form method="POST" action="{{ route('subscription.request-premium') }}">
-                        @csrf
+                    @if($pendingSubscription && $pendingSubscription->status === 'payment_pending')
+                        <p class="muted" style="background-color: #1e40af; color: white;">
+                            Vous avez déjà une demande Premium en attente de paiement.
+                            Veuillez compléter le paiement pour activer votre abonnement.
+                        </p>
+                    @elseif($pendingSubscription && $pendingSubscription->status === 'verification_pending')
+                        <p class="muted" style="background-color: #1e40af; color: white;">
+                            Votre demande Premium est en cours de vérification.
+                            Veuillez patienter pendant que nous confirmons votre paiement.
+                        </p>
+                    @else
+                        <form method="POST" action="{{ route('subscription.request-premium') }}">
+                            @csrf
 
-                        <button type="submit" class="btn">
-                            Demander Premium
-                        </button>
-                    </form>
+                            <button type="submit" class="btn">
+                                Demander Premium
+                            </button>
+                        </form>
+                    @endif
 
                 </section>
 

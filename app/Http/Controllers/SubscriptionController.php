@@ -136,6 +136,7 @@ class SubscriptionController extends Controller
             'payment_url' => null,
             'payment_method' => null,
             'payment_reference' => null,
+            'merchant_reference' => 'MS-' . strtoupper(\Illuminate\Support\Str::random(12)),
         ]);
 
         return view('users.payment-method');
@@ -146,10 +147,6 @@ class SubscriptionController extends Controller
 
     public function selectPaymentMethod(Request $request)
     {
-        $validated = $request->validate([
-            'payment_method' => ['required', 'in:orange_money,wave'],
-        ]);
-
         $user = $request->user();
 
         // Rechercher la demande Premium existante
@@ -165,25 +162,20 @@ class SubscriptionController extends Controller
                 ->with('error', 'Aucune demande Premium en attente.');
         }
 
-        // Liens provisoires à remplacer par les vrais liens marchands
-        $paymentLinks = [
-            'orange_money' => 'https://orange-money-lien-provisoire.com',
-            'wave' => 'https://pay.wave.com/m/M_sn_O7NHRZUKbmgQ?amount=2000',
-        ];
+        // Lien officiel de paiement SasPay
+        $paymentUrl = 'https://link.saspay.me/c8fxmw3xpxw';
 
-        $paymentUrl = $paymentLinks[$validated['payment_method']];
-
+        // Enregistrer les informations de paiement
         $subscription->update([
-            'payment_method' => $validated['payment_method'],
+            'payment_method' => 'saspay',
             'payment_url' => $paymentUrl,
             'payment_sent_at' => now(),
             'status' => 'payment_pending',
         ]);
 
-        return redirect()->away($paymentUrl);
+        // Rediriger vers la page intermédiaire contenant la référence unique
+        return view('users.payment-ready', compact('subscription', 'paymentUrl'));
     }
-
-
 
 
     public function submitPaymentReference(Request $request)

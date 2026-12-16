@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Subscription;
+use App\Models\Payment;
 
 class PlanController extends Controller
 {
@@ -35,6 +36,9 @@ class PlanController extends Controller
         $subscribers = Subscription::with('user')
             ->where('plan', 'premium')
             ->where('status', 'active')
+            ->whereHas('user', function ($query) {
+                $query->where('is_active', true);
+            })
             ->where(function ($query) {
                 $query->whereNull('starts_at')
                     ->orWhere('starts_at', '<=', now());
@@ -56,6 +60,9 @@ class PlanController extends Controller
         $subscribers = Subscription::with('user')
             ->where('plan', 'free')
             ->where('status', 'active')
+            ->whereHas('user', function ($query) {
+                $query->where('is_active', true);
+            })
             ->where(function ($query) {
                 $query->whereNull('starts_at')
                     ->orWhere('starts_at', '<=', now());
@@ -77,6 +84,9 @@ class PlanController extends Controller
         $payments = Subscription::with('user')
             ->where('plan', 'premium')
             ->whereIn('status', ['pending', 'payment_pending'])
+            ->whereHas('user', function ($query) {
+                $query->where('is_active', true);
+            })
             ->latest('id')
             ->get();
 
@@ -89,6 +99,9 @@ class PlanController extends Controller
         $payments = Subscription::with('user')
             ->where('plan', 'premium')
             ->where('status', 'verification_pending')
+            ->whereHas('user', function ($query) {
+                $query->where('is_active', true);
+            })
             ->latest('id')
             ->get();
 
@@ -112,9 +125,33 @@ class PlanController extends Controller
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($subscription) {
 
+            // Verrouiller la demande pour éviter une double confirmation simultanée
+            $subscription = Subscription::whereKey($subscription->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Vérifier à nouveau le statut après verrouillage
+            if ($subscription->status !== 'verification_pending') {
+                throw new \RuntimeException('Ce paiement a déjà été traité.');
+            }
+
+            // Enregistrer le paiement confirmé
+            Payment::create([
+                'user_id' => $subscription->user_id,
+                'subscription_id' => $subscription->id,
+                'amount' => 2000,
+                'payment_method' => $subscription->payment_method,
+                'payment_reference' => $subscription->payment_reference,
+                'status' => 'confirmed',
+                'confirmed_at' => now(),
+            ]);
+
             // Désactiver les anciens abonnements actifs
             Subscription::where('user_id', $subscription->user_id)
                 ->where('status', 'active')
+                ->whereHas('user', function ($query) {
+                    $query->where('is_active', true);
+                })
                 ->update([
                     'status' => 'cancelled',
                 ]);
@@ -127,7 +164,6 @@ class PlanController extends Controller
                 'ends_at' => now()->addDays(30),
                 'payment_confirmed_at' => now(),
             ]);
-
         });
 
         return back()->with(

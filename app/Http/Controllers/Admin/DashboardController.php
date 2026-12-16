@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\User;
 
 class DashboardController extends Controller
 {
@@ -26,7 +27,8 @@ class DashboardController extends Controller
         $averageScore = \App\Models\EmailAnalysis::avg('risk_score') ?? 0;
 
         $stats = [
-            'total_users' => \App\Models\User::where('role', 'client')->count(),
+            'total_users' => \App\Models\User::where('role', 'client')
+                ->count(),
 
             'active_users' => \App\Models\User::where('role', 'client')
                 ->where('is_active', true)
@@ -42,6 +44,9 @@ class DashboardController extends Controller
         $recentAnalyses = \App\Models\EmailAnalysis::with('user')->latest()->take(5)->get();
 
         $premiumRequests = \App\Models\Subscription::with('user')->where('plan', 'free')
+            ->whereHas('user', function ($query) {
+                    $query->where('is_active', true);
+                })
             ->whereIn('status', ['pending', 'payment_pending'])
             ->latest()
             ->get();
@@ -49,25 +54,39 @@ class DashboardController extends Controller
        
         $commercialStats = [
             'active_free' => \App\Models\Subscription::where('plan', 'free')
+                ->whereHas('user', function ($query) {
+                    $query->where('is_active', true);
+                })
                 ->where('status', 'active')
                 ->count(),
 
             'active_premium' => \App\Models\Subscription::where('plan', 'premium')
+                ->whereHas('user', function ($query) {
+                    $query->where('is_active', true);
+                })
                 ->where('status', 'active')
                 ->count(),
 
             // Demandes en attente de choix ou de paiement
             'pending_payments' => \App\Models\Subscription::where('plan', 'premium')
+                ->whereHas('user', function ($query) {
+                    $query->where('is_active', true);
+                })
                 ->whereIn('status', ['pending', 'payment_pending'])
                 ->count(),
 
             // Paiements soumis et à vérifier
             'verification_pending' => \App\Models\Subscription::where('plan', 'premium')
+                ->whereHas('user', function ($query) {
+                    $query->where('is_active', true);
+                })
                 ->where('status', 'verification_pending')
                 ->count(),
 
+            // revenue totale
             'total_revenue' => \App\Models\Subscription::where('plan', 'premium')
                 ->where('status', 'active')
+                ->whereNotNull('payment_confirmed_at')
                 ->sum('price'),
         ];
 

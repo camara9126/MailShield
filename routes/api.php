@@ -5,7 +5,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AnalysisController;
 use App\Http\Controllers\Api\ExtensionAuthController;
+use App\Http\Controllers\SasPayWebhookController;
 
+Route::post('/webhooks/saspay', [SasPayWebhookController::class, 'handle'])
+    ->name('webhooks.saspay');
+    
 Route::post('/register', [AuthController::class, 'register']);
 
 Route::post('/login', [AuthController::class, 'login']);

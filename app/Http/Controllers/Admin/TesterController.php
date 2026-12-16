@@ -8,6 +8,15 @@ use App\Models\User;
 
 class TesterController extends Controller
 {
+    // liste des testeurs(Utilisateurs)
+    public function index()
+    {
+        $testers = User::where('role', 'client')->latest()->get();
+
+        return view('admin.utilisateurs', compact('testers'));
+    }
+
+    // Activer / Désactiver un testeur(Utilisateur)
     public function toggleStatus(User $user)
     {
         if ($user->role !== 'client') {

@@ -289,7 +289,7 @@
 
                         <tbody class="divide-y divide-gray-100">
 
-                            @forelse($utilisateurs as $user)
+                            @forelse($testers as $user)
                                 
                                 <tr class="hover:bg-gray-50 transition">
 
@@ -338,7 +338,9 @@
 
                                     {{-- Date d'inscription --}}
                                     <td class="px-6 py-4 text-gray-600 text-sm">
-                                        {{ $user->created_at?->format('d/m/Y') ?? '—' }}
+                                        {{ $subscription?->starts_at
+                                            ? \Carbon\Carbon::parse($subscription->starts_at)->format('d/m/Y')
+                                            : '—' }}
                                     </td>
 
                                     {{-- Date de fin --}}

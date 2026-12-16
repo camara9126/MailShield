@@ -229,7 +229,7 @@
                     Mon profil
                 </a>
                 
-                <a href="">
+                <a href="{{ route('admin.utilisateurs') }}">
                     Utilisateurs
                 </a>
 
@@ -350,8 +350,8 @@
 
                     <div class="bg-white rounded-xl shadow p-5">
                         <p class="text-sm text-gray-500">Paiements à valider</p>
-                        <h3 class="text-3xl font-bold text-orange-600 mt-2">
-                            <a href="{{ route('admin.subscriptions.premium-requests') }}" class="text-orange-600 hover:text-orange-800">
+                        <h3 class="text-3xl font-bold text-yellow-600 mt-2">
+                            <a href="{{ route('admin.subscriptions.premium-requests') }}" class="text-yellow-600 hover:text-yellow-800">
                                 {{ $commercialStats['verification_pending'] }}
                             </a>
                         </h3>
@@ -368,6 +368,134 @@
 
             </div>
 
+
+            @if($premiumRequests->count() > 0)
+                <!-- Gestion des demandes Premium -->
+                <div class="bg-white rounded-xl shadow mt-10 overflow-hidden">
+
+                    <div class="px-6 py-5 border-b">
+                        <h3 class="text-lg font-bold text-gray-800">
+                            Demandes d'abonnement Premium
+                        </h3>
+                        <p class="text-sm text-gray-500 mt-1">
+                            Consultez les demandes et gérez les paiements des utilisateurs.
+                        </p>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+
+                            <thead class="bg-gray-50 text-gray-500 text-sm">
+                                <tr>
+                                    <th class="px-6 py-4">Utilisateur</th>
+                                    <th class="px-6 py-4">Date de demande</th>
+                                    <th class="px-6 py-4">Statut</th>
+                                    <th class="px-6 py-4">Lien de paiement</th>
+                                </tr>
+                            </thead>
+
+                            <tbody class="divide-y divide-gray-100">
+
+                                @forelse($premiumRequests as $request)
+                                    <tr>
+                                        <td class="px-6 py-4">
+                                            <div class="font-semibold text-gray-800">
+                                                {{ $request->user->name }}
+                                            </div>
+                                            <div class="text-sm text-gray-500">
+                                                {{ $request->user->email }}
+                                            </div>
+                                        </td>
+
+                                        <td class="px-6 py-4 text-gray-600">
+                                            {{ $request->created_at->format('d/m/Y à H:i') }}
+                                        </td>
+
+                                        <td class="px-6 py-4">
+                                            @if($request->status === 'pending')
+                                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
+                                                    Nouvelle demande
+                                                </span>
+                                            @elseif($request->status === 'payment_pending')
+                                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
+                                                    Paiement en attente
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            @if($request->status === 'pending')
+
+                                                <form method="POST"
+                                                    action="{{ route('admin.subscriptions.send-payment-link', $request->id) }}"
+                                                    class="flex flex-col gap-2 min-w-64">
+
+                                                    @csrf
+                                                    @method('PATCH')
+
+                                                    <input
+                                                        type="url"
+                                                        name="payment_url"
+                                                        placeholder="https://lien-de-paiement.com"
+                                                        required
+                                                        class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full"
+                                                    >
+
+                                                    <button type="submit"
+                                                        class="bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-800">
+                                                        Envoyer le lien
+                                                    </button>
+
+                                                </form>                                     
+                                            @elseif($request->status === 'payment_pending')
+
+                                                <div class="flex flex-col gap-3">
+
+                                                    <a href="{{ $request->payment_url }}"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="text-blue-700 hover:underline text-sm">
+                                                        Consulter le lien envoyé
+                                                    </a>
+
+                                                    <span class="text-xs text-gray-500">
+                                                        Envoyé le {{ $request->payment_sent_at?->format('d/m/Y à H:i') }}
+                                                    </span>
+
+                                                    <form method="POST"
+                                                        action="{{ route('admin.subscriptions.confirm-payment', $request->id) }}"
+                                                        onsubmit="return confirm('Confirmer que le paiement a bien été reçu ?')">
+
+                                                        @csrf
+                                                        @method('PATCH')
+
+                                                        <button type="submit"
+                                                            class="bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-800">
+                                                            Confirmer le paiement
+                                                        </button>
+
+                                                    </form>
+
+                                                </div>
+                                            @endif
+
+                                        </td>
+
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                                            Aucune demande Premium pour le moment.
+                                        </td>
+                                    </tr>
+                                @endforelse
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @endif
+            
+            
             <!-- Statistiques de sécurité -->
             <div class=" cards mt-10">
 
@@ -427,130 +555,6 @@
                     <canvas id="dailyAnalysesChart"></canvas>
                 </div>
 
-            </div>
-
-            <!-- Gestion des demandes Premium -->
-            <div class="bg-white rounded-xl shadow mt-10 overflow-hidden">
-
-                <div class="px-6 py-5 border-b">
-                    <h3 class="text-lg font-bold text-gray-800">
-                        Demandes d'abonnement Premium
-                    </h3>
-                    <p class="text-sm text-gray-500 mt-1">
-                        Consultez les demandes et gérez les paiements des utilisateurs.
-                    </p>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left">
-
-                        <thead class="bg-gray-50 text-gray-500 text-sm">
-                            <tr>
-                                <th class="px-6 py-4">Utilisateur</th>
-                                <th class="px-6 py-4">Date de demande</th>
-                                <th class="px-6 py-4">Statut</th>
-                                <th class="px-6 py-4">Lien de paiement</th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="divide-y divide-gray-100">
-
-                            @forelse($premiumRequests as $request)
-                                <tr>
-                                    <td class="px-6 py-4">
-                                        <div class="font-semibold text-gray-800">
-                                            {{ $request->user->name }}
-                                        </div>
-                                        <div class="text-sm text-gray-500">
-                                            {{ $request->user->email }}
-                                        </div>
-                                    </td>
-
-                                    <td class="px-6 py-4 text-gray-600">
-                                        {{ $request->created_at->format('d/m/Y à H:i') }}
-                                    </td>
-
-                                    <td class="px-6 py-4">
-                                        @if($request->status === 'pending')
-                                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
-                                                Nouvelle demande
-                                            </span>
-                                        @elseif($request->status === 'payment_pending')
-                                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
-                                                Paiement en attente
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        @if($request->status === 'pending')
-
-                                            <form method="POST"
-                                                action="{{ route('admin.subscriptions.send-payment-link', $request->id) }}"
-                                                class="flex flex-col gap-2 min-w-64">
-
-                                                @csrf
-                                                @method('PATCH')
-
-                                                <input
-                                                    type="url"
-                                                    name="payment_url"
-                                                    placeholder="https://lien-de-paiement.com"
-                                                    required
-                                                    class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full"
-                                                >
-
-                                                <button type="submit"
-                                                    class="bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-800">
-                                                    Envoyer le lien
-                                                </button>
-
-                                            </form>                                     
-                                        @elseif($request->status === 'payment_pending')
-
-                                            <div class="flex flex-col gap-3">
-
-                                                <a href="{{ $request->payment_url }}"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                class="text-blue-700 hover:underline text-sm">
-                                                    Consulter le lien envoyé
-                                                </a>
-
-                                                <span class="text-xs text-gray-500">
-                                                    Envoyé le {{ $request->payment_sent_at?->format('d/m/Y à H:i') }}
-                                                </span>
-
-                                                <form method="POST"
-                                                    action="{{ route('admin.subscriptions.confirm-payment', $request->id) }}"
-                                                    onsubmit="return confirm('Confirmer que le paiement a bien été reçu ?')">
-
-                                                    @csrf
-                                                    @method('PATCH')
-
-                                                    <button type="submit"
-                                                        class="bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-800">
-                                                        Confirmer le paiement
-                                                    </button>
-
-                                                </form>
-
-                                            </div>
-                                        @endif
-
-                                    </td>
-
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="px-6 py-8 text-center text-gray-500">
-                                        Aucune demande Premium pour le moment.
-                                    </td>
-                                </tr>
-                            @endforelse
-
-                        </tbody>
-                    </table>
-                </div>
             </div>
 
             <!-- Historique des invitations -->
@@ -766,94 +770,6 @@
                                 <tr>
                                     <td colspan="6" class="px-6 py-8 text-center text-gray-500">
                                         Aucune analyse enregistrée pour le moment.
-                                    </td>
-                                </tr>
-                            @endforelse
-
-                        </tbody>
-                    </table>
-                </div>
-
-            </div>
-
-            <!-- Gestion des utilisateurs -->
-            <div class="bg-white rounded-xl shadow mt-10 overflow-hidden mb-10">
-
-                <div class="px-6 py-5 border-b">
-                    <h3 class="text-lg font-bold text-gray-800">
-                        Gestion des utilisateurs
-                    </h3>
-                    <p class="text-sm text-gray-500 mt-1">
-                        Liste des utilisateurs inscrits sur MailShield.
-                    </p>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left">
-
-                        <thead class="bg-gray-50 text-gray-500 text-sm">
-                            <tr>
-                                <th class="px-6 py-4">Nom</th>
-                                <th class="px-6 py-4">Adresse e-mail</th>
-                                <th class="px-6 py-4">Inscription</th>
-                                <th class="px-6 py-4">Statut</th>
-                                <th class="px-6 py-4">Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="divide-y divide-gray-100">
-
-                            @forelse($users as $user)
-                                <tr>
-                                    <td class="px-6 py-4 font-medium text-gray-800">
-                                        {{ $user->name }}
-                                    </td>
-
-                                    <td class="px-6 py-4 text-gray-600">
-                                        {{ $user->email }}
-                                    </td>
-
-                                    <td class="px-6 py-4 text-gray-600">
-                                        {{ $user->created_at->format('d/m/Y') }}
-                                    </td>
-
-                                    <td class="px-6 py-4">
-                                        @if($user->is_active)
-                                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
-                                                Actif
-                                            </span>
-                                        @else
-                                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
-                                                Désactivé
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <form method="POST"
-                                            action="{{ route('admin.testers.toggle', $user->id) }}">
-
-                                            @csrf
-                                            @method('PATCH')
-
-                                            @if($user->is_active)
-                                                <button type="submit"
-                                                    class="bg-red-100 text-red-700 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-red-200">
-                                                    Désactiver
-                                                </button>
-                                            @else
-                                                <button type="submit"
-                                                    class="bg-green-100 text-green-700 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-green-200">
-                                                    Activer
-                                                </button>
-                                            @endif
-
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="px-6 py-8 text-center text-gray-500">
-                                        Aucun testeur inscrit pour le moment.
                                     </td>
                                 </tr>
                             @endforelse

@@ -14,6 +14,13 @@ return [
     |
     */
 
+    'saspay' => [
+        'secret_key' => env('SASPAY_SECRET_KEY'),
+        'base_url' => env('SASPAY_BASE_URL'),
+        'payment_link_slug' => env('SASPAY_PAYMENT_LINK_SLUG'),
+        'webhook_secret' => env('SASPAY_WEBHOOK_SECRET'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
