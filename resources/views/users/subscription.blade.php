@@ -504,50 +504,19 @@
 
                 <section class="card" style="margin-bottom: 25px;">
 
-                    <h3>💳 Confirmer votre paiement Premium</h3>
+                    <h3>💳 Finaliser votre paiement Premium</h3>
 
                     <p class="muted" style="margin-bottom: 15px;">
-                        Vous avez sélectionné
-                        <strong>
-                            {{ $pendingSubscription->payment_method === 'wave' ? 'Wave' : 'Orange Money' }}
-                        </strong>
-                        pour votre abonnement Premium de
-                        <strong>2 000 FCFA</strong>.
+                        Vous avez déjà une demande Premium en attente de paiement. Veuillez compléter le paiement <br>
+                         pour activer votre abonnement(<strong>2 000 FCFA</strong>).
                     </p>
 
-                    <p class="muted" style="margin-bottom: 15px;">
-                        Après avoir effectué votre paiement, saisissez votre référence
-                        de transaction ci-dessous.
-                    </p>
-
-                    <form method="POST" action="{{ route('subscription.payment-reference') }}">
+                    <form action="{{ route('subscription.payment-method') }}" method="POST">
 
                         @csrf
 
-                        <label for="payment_reference" style="display:block; margin-bottom:8px; font-weight:600;">
-                            Référence de transaction
-                        </label>
-
-                        <input
-                            type="text"
-                            id="payment_reference"
-                            name="payment_reference"
-                            value="{{ old('payment_reference') }}"
-                            placeholder="Exemple : OM123456789"
-                            required
-                            minlength="5"
-                            maxlength="100"
-                            style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px;"
-                        >
-
-                        @error('payment_reference')
-                            <p style="color:#dc2626; font-size:13px; margin-bottom:12px;">
-                                {{ $message }}
-                            </p>
-                        @enderror
-
                         <button type="submit" class="btn">
-                            Envoyer ma référence
+                            Finaliser mon paiement
                         </button>
 
                     </form>

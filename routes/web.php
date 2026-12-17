@@ -46,6 +46,21 @@ Route::get('/dashboard', function () {
 
     $userId = Auth::id();
 
+    //  L'abonnement actif reste prioritaire sur une demande en attente
+    $subscription=  $activeSubscription = $user->subscriptions()
+        ->where('status', 'active')
+        ->where(function ($query) {
+            $query->whereNull('starts_at')
+                ->orWhere('starts_at', '<=', now());
+        })
+        ->where(function ($query) {
+            $query->whereNull('ends_at')
+                ->orWhere('ends_at', '>=', now());
+        })
+        ->latest('id')
+        ->first()?? $user->subscriptions()->latest('id')->first();
+
+
     // Vérifier si l'extension MailShield est connectée
     $extensionConnected = $user->tokens()
         ->where('name', 'MailShield Extension')
@@ -115,7 +130,20 @@ Route::get('/dashboard', function () {
         $query->where('user_id', $userId);
     })->count();
 
+    // Paiement Premium en attente
+    $pendingSubscription = $user->subscriptions()
+        ->where('plan', 'premium')
+        ->whereIn('status', [
+            'pending',
+            'payment_pending',
+            'verification_pending',
+        ])
+        ->latest('id')
+        ->first();
+
     return view('users.dashboard', compact(
+        'user',
+        'subscription',
         'extensionConnected',
         'stats',
         'recentAnalyses',
@@ -123,7 +151,8 @@ Route::get('/dashboard', function () {
         'totalSignals',
         'premiumSubscription',
         'premiumDaysRemaining',
-        'showPremiumReminder'
+        'showPremiumReminder',
+        'pendingSubscription'
     ));
 
 })->middleware(['auth', 'verified'])->name('dashboard');

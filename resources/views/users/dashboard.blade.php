@@ -189,6 +189,58 @@
             border-top: 1px solid #edf1f5;
         }
 
+        .plan-name {
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status.inactive {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .usage-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .progress {
+            height: 9px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 20px;
+        }
+
+        .muted {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
         /* STATISTIQUES */
         .cards {
             display: grid;
@@ -726,6 +778,32 @@
         <main>
             <section class="overview">
 
+                @if (!$extensionConnected)
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-6">
+
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+
+                            <div>
+                                <h3 class="text-lg font-bold text-blue-900">
+                                    🛡️ Connectez votre extension MailShield
+                                </h3>
+
+                                <p class="text-sm text-blue-800 mt-2">
+                                    Pour profiter pleinement de MailShield et analyser automatiquement
+                                    vos emails suspects sur Gmail, connectez d'abord votre extension Chrome.
+                                </p>
+                            </div>
+
+                            <a href="{{ route('extension.connect') }}"
+                            class="inline-block text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-2 rounded-lg transition">
+                                Connecter mon extension
+                            </a>
+
+                        </div>
+
+                    </div>
+                @endif   
+
                 @if ($showPremiumReminder)
                     <div class="bg-amber-50 border border-amber-300 rounded-xl p-5 mb-6">
 
@@ -763,32 +841,139 @@
                     </div>
                 @endif
 
-                @if (!$extensionConnected)
-                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-6">
+                <!-- Demande de paiement en attente -->
+                @if($pendingSubscription && $pendingSubscription->status === 'payment_pending')
 
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <section class="card" style="margin-bottom: 25px;">
 
-                            <div>
-                                <h3 class="text-lg font-bold text-blue-900">
-                                    🛡️ Connectez votre extension MailShield
-                                </h3>
+                        <h3>💳 Finaliser votre paiement Premium</h3>
 
-                                <p class="text-sm text-blue-800 mt-2">
-                                    Pour profiter pleinement de MailShield et analyser automatiquement
-                                    vos emails suspects sur Gmail, connectez d'abord votre extension Chrome.
-                                </p>
-                            </div>
+                        <p class="muted" style="margin-bottom: 15px;">
+                            Vous avez déjà une demande Premium en attente de paiement. Veuillez compléter le paiement <br>
+                            pour activer votre abonnement(<code>2.000 FCFA</code>).
+                        </p>
 
-                            <a href="{{ route('extension.connect') }}"
-                            class="inline-block text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-2 rounded-lg transition">
-                                Connecter mon extension
-                            </a>
+                        <form action="{{ route('subscription.payment-method') }}" method="POST">
 
+                            @csrf
+
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-2 rounded-lg transition">
+                                Finaliser mon paiement
+                            </button>
+
+                        </form>
+
+                    </section>
+                @endif
+
+
+                <h2>📊 Vue d'ensemble</h2>
+
+                <div class="risk-charts-container" style="margin-bottom: 30px;">
+
+                    @php
+                        $plan = strtolower($subscription->plan ?? 'free');
+                        $price = $subscription->price;
+                        $isPremium = $plan === 'premium';
+
+                        $isActive = $subscription
+                        && $subscription->status === 'active'
+                        && (!$subscription->starts_at || $subscription->starts_at->lte(now()))
+                        && (!$subscription->ends_at || $subscription->ends_at->gte(now()));
+                        
+                        $paymentPending = $subscription && $subscription->status === 'payment_pending';
+
+                        $pending= $subscription && $subscription->status === 'pending';
+
+                        $statusLabel = $isActive
+                                ? 'Actif'
+                            :($paymentPending
+                                ? 'Paiement en attente'
+                            : ($pending
+                                ? 'En attente'
+                            : 'Inactif'));
+
+                            $dailyLimit = 3;
+
+                        $analysesToday = $user->emailAnalyses()
+                            ->whereDate('created_at', today())
+                            ->count();
+
+                        $remainingAnalyses = max(
+                            0,
+                            $dailyLimit - $analysesToday
+                        );
+
+                        $usagePercent = $dailyLimit > 0
+                            ? min(100, ($analysesToday / $dailyLimit) * 100)
+                            : 0;
+
+                    @endphp
+                    {{-- Votre offre actuelle --}}
+                    <div class="risk-chart-card">
+                        <h3>Votre offre actuelle</h3>
+
+                        <div class="plan-name">
+                            {{ ucfirst($plan) }} <br>
+                            <span class="status {{ $isActive ? '' : (($statusLabel === 'En attente') ? 'pending' :  'inactive') }}">
+                                {{ $statusLabel }}
+                            </span>                            
                         </div>
 
+                        <p class="muted" style="margin-top:18px;">
+                            @if($isPremium && $isActive)
+                                Vous bénéficiez des analyses illimitées.
+                            @elseif($plan === 'free' && $isActive)
+                                Vous utilisez actuellement l'offre gratuite.
+                            @else
+                                Votre abonnement n'est pas actuellement actif.
+                            @endif
+                        </p>
                     </div>
-                @endif
-                <h2>📊 Vue d'ensemble</h2>
+
+                    {{-- Votre consommation quotidienne --}}
+                    <div class="risk-chart-card">
+                        <h3>Votre consommation quotidienne.</h3>
+
+                        @if($isPremium && $isActive)
+
+                        <div class="usage-number">Illimité</div>
+
+                        <p class="muted">
+                            Votre offre Premium ne comporte aucune limite quotidienne.
+                        </p>
+
+                        @elseif($plan === 'free' && $isActive)
+
+                            <div class="usage-number">
+                                {{ $analysesToday }} / {{ $dailyLimit }}
+                            </div>
+
+                            <p class="muted">
+                                Analyses effectuées aujourd'hui.
+                            </p>
+
+                            <div class="progress">
+                                <div class="progress-bar"
+                                    style="width: {{ $usagePercent }}%;">
+                                </div>
+                            </div>
+
+                            <p class="muted">
+                                {{ $remainingAnalyses }} analyse(s) restante(s) aujourd'hui.
+                            </p>
+
+                        @else
+
+                            <div class="usage-number">—</div>
+
+                            <p class="muted">
+                                Votre consommation n'est pas disponible.
+                            </p>
+
+                        @endif
+                    </div>
+                </div>
 
                 <div class="cards">
                     <div class="card">
