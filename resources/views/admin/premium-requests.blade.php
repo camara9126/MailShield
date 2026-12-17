@@ -32,20 +32,13 @@
 
         /* HEADER */
         .header-actions {
-            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            z-index: 2;
             gap: 20px;
-            flex-wrap: wrap;
+            padding: 15px 35px;
             background: white;
-            color: white;
-            /* border-radius: 20px; */
-            /* margin-bottom: 20px; */
-            padding: 15px;
-            /* overflow: hidden; */
-            box-shadow: 0 10px 30px rgba(15, 23, 42, .15);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, .07);
         }
 
         .header-actions h1 {
@@ -114,31 +107,24 @@
 
         .user-menu {
             position: relative;
-            background: #172554;
         }
 
         .user-menu-button {
             display: flex;
             align-items: center;
-            gap: 9px;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            gap: 10px;
+            padding: 8px 13px;
+            background: #172554;
             color: white;
-            padding: 9px 13px;
-            border-radius: 9px;
+            border: none;
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .user-menu-button:hover {
-            background: rgba(255, 255, 255, 0.2);
         }
 
         .user-avatar {
             width: 30px;
             height: 30px;
-            background: linear-gradient(135deg, #111827, #1f2937);
+            background: #2563eb;
             color: white;
             border-radius: 50%;
             display: flex;
@@ -186,6 +172,46 @@
             color: #dc2626;
             border-top: 1px solid #edf1f5;
         }
+
+                .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            font-size: 27px;
+            font-weight: 800;
+            color: #172554;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            color: #1d4ed8;
+            background: white;
+            border: 1px solid #dbeafe;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .back-link:hover {
+            background: #eff6ff;
+        }
         
         /* RESPONSIVE */
         @media (max-width: 900px) {
@@ -202,7 +228,7 @@
 
         <div>
             <div>
-                <a href="{{ route('dashboard') }}">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-blue-700 text-lg font-bold">
                     <span class="text-xl font-bold text-blue-700"><img src="{{ asset('logo/logo.png') }}" width="40" alt=""></span>
                     MailShield
                 </a>
@@ -247,17 +273,20 @@
         <!-- Gestion des statistiques -->
         <main class="max-w-7xl mx-auto p-8">
 
+            <div class="page-header">
+                <div>
+                    <h1>Gestion des paiements Premium</h1>
+                    <p>Liste des demandes de paiement Premium à valider.</p>
+                </div>
+
+                <a href="{{ route('admin.dashboard') }}" class="back-link">
+                    <i class="bi bi-arrow-left"></i>
+                    Retour au tableau de bord
+                </a>
+            </div>
+
             <!-- Gestion des utilisateurs -->
             <div class="bg-white rounded-xl shadow mt-10 overflow-hidden mb-10">
-
-                <div class="px-6 py-5 border-b">
-                    <h3 class="text-lg font-bold text-gray-800">
-                        Gestion des paiements Premium
-                    </h3>
-                    <p class="text-sm text-gray-500 mt-1">
-                        Liste des demandes de paiement Premium à valider.
-                    </p>
-                </div>
 
                 <div class="overflow-x-auto">
                     @if(session('success'))

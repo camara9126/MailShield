@@ -20,7 +20,7 @@
         body {
             margin: 0;
             font-family: Inter, -apple-system, BlinkMacSystemFont,
-                "Segoe UI", Arial, sans-serif;
+            "Segoe UI", Arial, sans-serif;
             background: #f4f7fb;
             color: #172033;
         }
@@ -33,21 +33,13 @@
 
         /* HEADER */
         .header-actions {
-            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            z-index: 2;
             gap: 20px;
-            flex-wrap: wrap;
+            padding: 15px 35px;
             background: white;
-            color: white;
-            width: 100%;
-            /* border-radius: 20px; */
-            /* margin-bottom: 20px; */
-            padding: 15px;
-            /* overflow: hidden; */
-            box-shadow: 0 10px 30px rgba(15, 23, 42, .15);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, .07);
         }
 
         .header-actions h1 {
@@ -116,31 +108,24 @@
 
         .user-menu {
             position: relative;
-            background: #172554;
         }
 
         .user-menu-button {
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 10px;
+            padding: 8px 13px;
             background: #172554;
-            border: 1px solid rgba(255, 255, 255, 0.2);
             color: white;
-            padding: 9px 13px;
-            border-radius: 9px;
+            border: none;
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .user-menu-button:hover {
-            background: #172554;
         }
 
         .user-avatar {
             width: 30px;
             height: 30px;
-            background: #172554;
+            background: #2563eb;
             color: white;
             border-radius: 50%;
             display: flex;
@@ -231,6 +216,10 @@
                 
                 <a href="{{ route('admin.utilisateurs') }}">
                     Utilisateurs
+                </a>
+
+                <a href="{{ route('admin.payments.history') }}">
+                    Historique Paiement
                 </a>
 
                 <form method="POST" action="{{ route('logout') }}">

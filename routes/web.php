@@ -164,13 +164,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/paiements-premium', [PlanController::class, 'premiumRequests'])
         ->name('admin.subscriptions.premium-requests'); 
 
+    // Historique des paiements
+    Route::get('/historique-paiements', [PlanController::class, 'paymentHistory'])
+        ->name('admin.payments.history');
+
     Route::post('/invitations', [InvitationController::class, 'store'])
         ->name('admin.invitations.store');
 
     Route::patch('/testers/{user}/toggle-status', [TesterController::class, 'toggleStatus'])
         ->name('admin.testers.toggle');
 
-    
 
 });
 

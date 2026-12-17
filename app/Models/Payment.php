@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
-     protected $fillable = [
+    protected $fillable = [
         'user_id',
         'subscription_id',
         'amount',

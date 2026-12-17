@@ -31,9 +31,9 @@ class PlanController extends Controller
 
 
     // Liste des abonnés Premium actifs
-    public function premiumSubscribers()
+    public function premiumSubscribers(Request $request)
     {
-        $subscribers = Subscription::with('user')
+        $query =Subscription::with('user')
             ->where('plan', 'premium')
             ->where('status', 'active')
             ->whereHas('user', function ($query) {
@@ -47,17 +47,30 @@ class PlanController extends Controller
                 $query->whereNull('ends_at')
                     ->orWhere('ends_at', '>=', now());
             })
-            ->latest('id')
-            ->get();
+            ->latest('id');
+
+        // Recherche par nom, email ou référence
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('merchant_reference', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+            });
+        }
+        $subscribers = $query->paginate(15)->withQueryString();
 
         return view('admin.premium-subscribers', compact('subscribers'));
     }
 
 
     // Liste des abonnés Free actifs
-    public function freeSubscribers()
+    public function freeSubscribers(Request $request)
     {
-        $subscribers = Subscription::with('user')
+        $query =Subscription::with('user')
             ->where('plan', 'free')
             ->where('status', 'active')
             ->whereHas('user', function ($query) {
@@ -71,8 +84,21 @@ class PlanController extends Controller
                 $query->whereNull('ends_at')
                     ->orWhere('ends_at', '>=', now());
             })
-            ->latest('id')
-            ->get();
+            ->latest('id');
+
+        // Recherche par nom, email ou référence
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('merchant_reference', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+            });
+        }
+        $subscribers = $query->paginate(15)->withQueryString();
 
         return view('admin.free-subscribers', compact('subscribers'));
     }
@@ -96,6 +122,7 @@ class PlanController extends Controller
     // Liste des demandes Premium à valider (paiements soumis et à vérifier)
     public function premiumRequests()
     {
+
         $payments = Subscription::with('user')
             ->where('plan', 'premium')
             ->where('status', 'verification_pending')
@@ -171,5 +198,54 @@ class PlanController extends Controller
             'Paiement confirmé. L’abonnement Premium est maintenant actif.'
         );
     }
+
+
+    public function paymentHistory(Request $request)
+    {
+        $query = \App\Models\Payment::with(['user', 'subscription'])
+            ->latest('confirmed_at');
+
+        // Recherche par nom, email ou référence
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('payment_reference', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Filtre par mois
+        if ($request->filled('month')) {
+            $query->whereMonth('confirmed_at', $request->month);
+        }
+
+        // Filtre par année
+        if ($request->filled('year')) {
+            $query->whereYear('confirmed_at', $request->year);
+        }
+
+        $payments = $query->paginate(15)->withQueryString();
+
+        // Total des paiements confirmés selon les filtres
+        $totalRevenue = (clone $query)->where('status', 'confirmed')->sum('amount');
+
+        // Années disponibles
+        $years = \App\Models\Payment::whereNotNull('confirmed_at')
+            ->selectRaw('YEAR(confirmed_at) as year')
+            ->distinct()
+            ->orderByDesc('year')
+            ->pluck('year');
+
+        return view('admin.payments.history', compact(
+            'payments',
+            'totalRevenue',
+            'years'
+        ));
+    }
+
 
 }
