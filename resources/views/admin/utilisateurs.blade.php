@@ -357,6 +357,7 @@
                                 <th class="px-6 py-4">Adresse e-mail</th>
                                 <th class="px-6 py-4">Plan</th>
                                 <th class="px-6 py-4">Statut</th>
+                                <th class="px-6 py-4">Verification</th>
                                 <th class="px-6 py-4">Date d'inscription</th>
                                 <th class="px-6 py-4">Debut abonnement</th>
                                 <th class="px-6 py-4">Fin abonnement</th>
@@ -408,6 +409,19 @@
                                         @else
                                             <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
                                                 Inactif
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    {{-- Verification Email --}}
+                                    <td class="px-6 py-4">
+                                        @if($user->email_verified_at !== NULL)
+                                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
+                                                Verifie
+                                            </span>
+                                        @else
+                                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
+                                                Non verifie
                                             </span>
                                         @endif
                                     </td>
