@@ -399,56 +399,7 @@
 
 <body>
 
-    <nav class="header-actions">
-
-        <div>
-            <div>
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-lg font-bold">
-                    <span class="text-xl font-bold "><img src="{{ asset('logo/logo.png') }}" width="40" alt=""></span>
-                    MailShield
-                </a>
-            </div>
-        </div>
-
-        <div class="user-menu">
-
-            <button type="button" class="user-menu-button" id="userMenuButton">
-
-                <span class="user-avatar">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                </span>
-
-                <span>⌄</span>
-
-            </button>
-
-            <div class="dropdown-menu" id="userDropdown">
-
-                <a href="{{ route('profile.edit') }}">
-                    Mon profil
-                </a>
-                
-                <a href="{{ route('history') }}">
-                    Historique
-                </a>
-
-                <a href="{{ route('subscription') }}">
-                    Mon abonnement
-                </a>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <button type="submit" class="logout-button">
-                        Déconnexion
-                    </button>
-                </form>
-
-            </div>
-
-        </div>
-
-    </nav>
+    @include('layouts.navigation')
 
     <div class="dashboard">
 
@@ -504,7 +455,7 @@
 
                 <section class="card" style="margin-bottom: 25px;">
 
-                    <h3>💳 Finaliser votre paiement Premium</h3>
+                    <h3 style="color: #1e40af; margin-bottom: 8px;">💳 Finaliser votre paiement Premium</h3>
 
                     <p class="muted" style="margin-bottom: 15px;">
                         Vous avez déjà une demande Premium en attente de paiement. Veuillez compléter le paiement <br>
@@ -527,7 +478,7 @@
 
                 <section class="card" style="margin-bottom: 25px;">
 
-                    <h3>⏳ Paiement en cours de vérification</h3>
+                    <h3 style="color: #1e40af; margin-bottom: 8px;">⏳ Paiement en cours de vérification</h3>
 
                     <p class="muted">
                         Votre référence de transaction a bien été reçue.
@@ -646,7 +597,7 @@
 
                 <section class="premium-card">
 
-                    <h2>🚀 Passez à MailShield Premium</h2>
+                    <h2 style="color: #1e40af; margin-bottom: 8px;">🚀 Passez à MailShield Premium</h2>
 
                     <p>
                         Profitez d'une protection renforcée sans limite quotidienne
@@ -663,7 +614,7 @@
                     </div>
                     
                     @if($pendingSubscription && $pendingSubscription->status === 'payment_pending')
-                        <p class="muted" style="background-color: #1e40af; color: white;">
+                        <p class="muted" style=" color: white;">
                             Vous avez déjà une demande Premium en attente de paiement.
                             Veuillez compléter le paiement pour activer votre abonnement.
                         </p>

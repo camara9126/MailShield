@@ -253,9 +253,9 @@
 
         <div>
             <div>
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-lg font-bold">
+                <a href="{{ route('dashboard') }}" class="items-center gap-2">
                     <span class="text-xl font-bold "><img src="{{ asset('logo/logo.png') }}" width="40" alt=""></span>
-                    MailShield
+                    <strong style="font-weight: bold; color: white; padding-bottom: 5px;">MailShield</strong>
                 </a>
             </div>
         </div>
@@ -312,7 +312,7 @@
                 </p>
                 <p>
                     <a href="{{ route('dashboard') }}" class="button">
-                        Retour au tableau de bord
+                        ← Retour au tableau de bord
                     </a>
                 </p>
             @else

@@ -192,7 +192,6 @@
         .plan-name {
             font-size: 30px;
             font-weight: bold;
-            margin-bottom: 12px;
         }
 
         .status {
@@ -202,7 +201,7 @@
             font-size: 12px;
             font-weight: bold;
             background: #dcfce7;
-            color: #15803d;
+            color: #065724;
         }
 
         .status.inactive {
@@ -722,56 +721,8 @@
 </head>
 
 <body>
-    <nav class="header-actions">
-
-        <div>
-            <div>
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-lg font-bold">
-                    <span class="text-xl font-bold "><img src="{{ asset('logo/logo.png') }}" width="40" alt=""></span>
-                    MailShield
-                </a>
-            </div>
-        </div>
-
-        <div class="user-menu">
-
-            <button type="button" class="user-menu-button" id="userMenuButton">
-
-                <span class="user-avatar">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                </span>
-
-                <span>⌄</span>
-
-            </button>
-
-            <div class="dropdown-menu" id="userDropdown">
-
-                <a href="{{ route('profile.edit') }}">
-                    Mon profil
-                </a>
-                
-                <a href="{{ route('history') }}">
-                    Historique
-                </a>
-
-                <a href="{{ route('subscription') }}">
-                    Mon abonnement
-                </a>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <button type="submit" class="logout-button">
-                        Déconnexion
-                    </button>
-                </form>
-
-            </div>
-
-        </div>
-
-    </nav>
+    
+    @include('layouts.navigation')
 
     <div class="dashboard">
 
@@ -789,13 +740,13 @@
                                 </h3>
 
                                 <p class="text-sm text-blue-800 mt-2">
-                                    Pour profiter pleinement de MailShield et analyser automatiquement
-                                    vos emails suspects sur Gmail, connectez d'abord votre extension Chrome.
+                                    <marquee>Pour profiter pleinement de MailShield et analyser automatiquement
+                                    vos emails suspects sur Gmail, connectez d'abord votre extension Chrome.</marquee>
                                 </p>
                             </div>
 
                             <a href="{{ route('extension.connect') }}"
-                            class="inline-block text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-2 rounded-lg transition">
+                            class="inline-block text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1 rounded-lg transition">
                                 Connecter mon extension
                             </a>
 
@@ -850,7 +801,7 @@
 
                         <p class="muted" style="margin-bottom: 15px;">
                             Vous avez déjà une demande Premium en attente de paiement. Veuillez compléter le paiement <br>
-                            pour activer votre abonnement(<code>2.000 FCFA</code>).
+                            pour activer votre abonnement (<b>2.000 FCFA</b>).
                         </p>
 
                         <form action="{{ route('subscription.payment-method') }}" method="POST">
@@ -914,11 +865,12 @@
                         <h3>Votre offre actuelle</h3>
 
                         <div class="plan-name">
-                            {{ ucfirst($plan) }} <br>
-                            <span class="status {{ $isActive ? '' : (($statusLabel === 'En attente') ? 'pending' :  'inactive') }}">
-                                {{ $statusLabel }}
-                            </span>                            
+                            {{ ucfirst($plan) }}                               
                         </div>
+                        <span class="status {{ $isActive ? '' : (($statusLabel === 'En attente') ? 'pending' :  'inactive') }}"
+                              style="color: {{ $isActive ? 'green' : (($statusLabel === 'En attente') ? 'yellow' :  'white') }};">
+                            {{ $statusLabel }}
+                        </span>
 
                         <p class="muted" style="margin-top:18px;">
                             @if($isPremium && $isActive)
