@@ -31,10 +31,13 @@
                     Historique
                 </a>
 
+                <a href="{{ route('subscription') }}">
+                    Mon abonnement
+                </a>
+                
                 <a href="mailto:contact@mailshieldapp.com" target:_blanck>
                     Support
                 </a>
-
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
